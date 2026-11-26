@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Evaluate Submission — {{ challenge.title }}{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-20 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-4xl mx-auto px-6 sm:px-8">
+        
+        <!-- Header -->
+        <div class="mb-8 flex items-center justify-between border-b border-espresso/15 pb-4 text-xs font-mono">
+            <a href="{% url 'challenges:admin_review_list' %}" class="text-charcoal/70 hover:text-espresso">
+                ← Back to Review Queue
+            </a>
+            <span class="text-bronze">Moderation Panel</span>
+        </div>
+
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-12 shadow-sm space-y-10">
+            
+            <!-- Challenge Header Metadata -->
+            <div class="space-y-4 border-b border-espresso/15 pb-6">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="px-2.5 py-1 bg-espresso text-ivory text-xs font-mono uppercase">
+                        {{ challenge.category.name }}
+                    </span>
+                    <span class="px-2.5 py-1 text-xs font-mono uppercase {% if challenge.priority == 'CRITICAL' %}bg-red-800 text-white{% elif challenge.priority == 'HIGH' %}bg-bronze text-white{% else %}bg-stone text-espresso{% endif %}">
+                        {{ challenge.get_priority_display }} Priority
+                    </span>
+                    <span class="px-2.5 py-1 bg-stone/30 text-espresso text-xs font-mono uppercase">
+                        Current: {{ challenge.get_status_display }}
+                    </span>
+                </div>
+
+                <h1 class="font-serif text-3xl sm:text-4xl text-espresso tracking-tight">
+                    {{ challenge.title }}
+                </h1>
+
+                <div class="p-4 bg-stone/20 border border-espresso/10 text-xs font-mono space-y-1">
+                    <div><strong>Submitter:</strong> {{ challenge.submitter.full_name }} ({{ challenge.submitter.email }})</div>
+                    <div><strong>Affiliation:</strong> {{ challenge.submitter.organization_name|default:"Independent Citizen" }}</div>
+                    <div><strong>Location:</strong> {{ challenge.location }}</div>
+                    <div><strong>Submitted Date:</strong> {{ challenge.created_at|date:"F d, Y at H:i" }}</div>
+                </div>
+            </div>
+
+            <!-- Problem Description & Image -->
+            <div class="space-y-6">
+                {% if challenge.image %}
+                <div class="aspect-[16/9] overflow-hidden border border-espresso/15 max-h-80">
+                    <img src="{{ challenge.image.url }}" alt="{{ challenge.title }}" class="w-full h-full object-cover">
+                </div>
+                {% endif %}
+
+                <div class="space-y-2">
+                    <h3 class="font-serif text-xl text-espresso">Problem Description</h3>
+                    <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed font-sans whitespace-pre-line">
+                        {{ challenge.description }}
+                    </p>
+                </div>
+
+                {% if challenge.expected_solution %}
+                <div class="space-y-2 pt-4 border-t border-espresso/10">
+                    <h3 class="font-serif text-xl text-espresso">Desired Practical Solution</h3>
+                    <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed font-sans whitespace-pre-line">
+                        {{ challenge.expected_solution }}
+                    </p>
+                </div>
+                {% endif %}
+
+                {% if attachments %}
+                <div class="space-y-3 pt-4 border-t border-espresso/10">
+                    <h3 class="font-serif text-lg text-espresso">Supporting Uploads</h3>
+                    <div class="space-y-2">
+                        {% for att in attachments %}
+                        <div class="p-3 bg-stone/20 border border-espresso/10 flex items-center justify-between text-xs font-mono">
+                            <span>{{ att.title|default:att.file.name }} ({{ att.file_type }})</span>
+                            <a href="{{ att.file.url }}" target="_blank" download class="text-bronze hover:underline">
+                                Inspect File ↓
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Decision Form -->
+            <div class="p-6 sm:p-8 bg-stone/20 border-2 border-espresso space-y-6">
+                <div class="space-y-1">
+                    <h3 class="font-serif text-2xl text-espresso">Official Moderation Decision</h3>
+                    <p class="text-xs text-charcoal/70 font-sans">
+                        Select an action below. Rejecting requires clear feedback to help the submitter revise their proposal.
+                    </p>
+                </div>
+
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="p-3 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="space-y-3 text-xs font-mono">
+                        <label class="block font-bold uppercase tracking-wider text-espresso mb-2">Select Decision:</label>
+                        {% for radio in form.action %}
+                        <div class="flex items-center gap-2 p-2 bg-ivory border border-espresso/15">
+                            {{ radio.tag }}
+                            <label for="{{ radio.id_for_label }}" class="cursor-pointer text-espresso font-medium">
+                                {{ radio.choice_label }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                        {% if form.action.errors %}<p class="text-xs text-red-700 font-mono">{{ form.action.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <!-- Rejection Reason -->
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">
+                            Rejection / Revision Feedback (Required if Rejecting)
+                        </label>
+                        {{ form.rejection_reason }}
+                        {% if form.rejection_reason.errors %}
+                        <p class="text-xs text-red-700 font-mono mt-1">{{ form.rejection_reason.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Submit Decision -->
+                    <div class="pt-4 flex items-center justify-between border-t border-espresso/10">
+                        <a href="{% url 'challenges:admin_review_list' %}" class="text-xs font-mono text-charcoal/60 hover:text-espresso">
+                            Return without deciding
+                        </a>
+                        <button type="submit" class="px-8 py-3 bg-espresso text-ivory text-xs font-mono uppercase tracking-wider hover:bg-bronze transition-colors">
+                            Record Moderation Decision →
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register Institutional Account — SocioSolve{% endblock %}
+
+{% block messages %}{% endblock %}
+
+{% block content %}
+<section class="py-16 lg:py-24 bg-stone/20 text-charcoal min-h-[80vh] flex items-center">
+    <div class="max-w-2xl mx-auto w-full px-6 sm:px-8">
+        
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-12 shadow-sm space-y-8">
+            
+            <!-- Header -->
+            <div class="space-y-2 border-b border-espresso/15 pb-6">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Institutional Onboarding</span>
+                <h1 class="font-serif text-3xl sm:text-4xl text-espresso tracking-tight">
+                    Join SocioSolve.
+                </h1>
+                <p class="text-sm text-charcoal/70 font-sans">
+                    Create an institutional profile as a problem submitter, university researcher, faculty mentor, or enterprise partner.
+                </p>
+            </div>
+
+            <!-- Django Messages -->
+            {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                <div class="p-3 text-xs font-mono {% if message.tags == 'error' %}bg-red-100 text-red-900 border border-red-300{% elif message.tags == 'success' %}bg-green-100 text-green-900 border border-green-300{% else %}bg-stone/40 text-espresso border border-espresso/20{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Registration Form -->
+            <form method="post" action="{% url 'accounts:register' %}" class="space-y-6">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="p-3 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Full Name *</label>
+                    {{ form.full_name }}
+                    {% if form.full_name.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.full_name.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Email Address *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Contact Phone</label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.phone_number.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Your Role on SocioSolve *</label>
+                        {{ form.role }}
+                        {% if form.role.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.role.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Organization / University Name</label>
+                        {{ form.organization_name }}
+                        {% if form.organization_name.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.organization_name.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-espresso/10">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Password *</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.password.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Confirm Password *</label>
+                        {{ form.confirm_password }}
+                        {% if form.confirm_password.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.confirm_password.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full py-3.5 bg-espresso text-ivory text-sm font-medium tracking-wide hover:bg-bronze transition-colors duration-200">
+                        Create Account & Onboard
+                    </button>
+                </div>
+            </form>
+
+            <div class="pt-6 border-t border-espresso/10 text-center text-xs text-charcoal/70">
+                Already hold an institutional profile?
+                <a href="{% url 'accounts:login' %}" class="text-bronze font-medium hover:underline ml-1">Sign In to Dashboard →</a>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

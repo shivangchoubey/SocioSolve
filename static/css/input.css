@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-ivory text-charcoal font-sans antialiased selection:bg-bronze selection:text-ivory;
+    overflow-x: hidden;
+  }
+  
+  h1, h2, h3, h4, .font-editorial {
+    @apply font-serif text-espresso tracking-tight;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .clip-path-hero {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .border-espresso-10 {
+    border-color: rgba(64, 55, 45, 0.12);
+  }
+
+  .bg-stone-subtle {
+    background-color: rgba(214, 206, 192, 0.35);
+  }
+
+  .bg-espresso-95 {
+    background-color: rgba(64, 55, 45, 0.95);
+  }
+
+  /* Cross-browser scrollbar hiding for smooth category pill navigation */
+  .scrollbar-none::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .scrollbar-none,
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+}

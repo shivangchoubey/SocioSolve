@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Academic Departments — {{ university.name }} — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-10 lg:py-14 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-8">
+
+        <!-- Top Breadcrumb -->
+        <div class="flex items-center justify-between border-b border-espresso/15 pb-4">
+            <div class="flex items-center gap-2 text-xs font-mono">
+                <a href="{% url 'universities:dashboard' %}" class="text-charcoal/60 hover:text-bronze uppercase">← University Portal</a>
+                <span class="text-charcoal/40">/</span>
+                <span class="text-bronze uppercase">Academic Departments</span>
+            </div>
+            <a href="{% url 'universities:dashboard' %}" class="text-xs font-mono uppercase text-espresso hover:text-bronze">
+                Return to Dashboard
+            </a>
+        </div>
+
+        <!-- Two Column Layout: Left List, Right Add Form -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Departments List (7 Cols) -->
+            <div class="lg:col-span-7 bg-ivory border border-espresso/15 p-6 sm:p-8 space-y-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-espresso/10 pb-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-bronze block">Institutional Faculties</span>
+                        <h1 class="font-serif text-2xl text-espresso">Academic Departments</h1>
+                    </div>
+                    <span class="text-xs font-mono px-2.5 py-1 bg-stone/30 text-espresso border border-espresso/10">
+                        {{ departments.count }} Departments
+                    </span>
+                </div>
+
+                {% if departments %}
+                <div class="divide-y divide-espresso/10">
+                    {% for dept in departments %}
+                    <div class="py-4 first:pt-0 last:pb-0 flex items-start justify-between gap-4">
+                        <div class="space-y-1">
+                            <h3 class="font-serif text-lg text-espresso">{{ dept.name }}</h3>
+                            <div class="flex flex-wrap gap-4 text-xs font-mono text-charcoal/60">
+                                {% if dept.head_of_department %}
+                                <span>Head: <strong class="text-charcoal/90">{{ dept.head_of_department }}</strong></span>
+                                {% endif %}
+                                {% if dept.contact_email %}
+                                <span>✉️ {{ dept.contact_email }}</span>
+                                {% endif %}
+                                <span>{{ dept.exp_count }} Expertise Areas</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0 pt-1">
+                            <a href="{% url 'universities:department_edit' pk=dept.pk %}" class="px-2.5 py-1 bg-stone/30 hover:bg-stone/50 text-espresso text-xs font-mono uppercase transition-colors">
+                                Edit
+                            </a>
+                            <a href="{% url 'universities:department_delete' pk=dept.pk %}" class="px-2.5 py-1 bg-red-100 hover:bg-red-200 text-red-900 border border-red-300 text-xs font-mono uppercase transition-colors">
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-10 space-y-2">
+                    <p class="text-xs font-mono text-charcoal/50 italic">No academic departments registered yet.</p>
+                    <p class="text-xs text-charcoal/60 font-sans">Use the form on the right to register your faculties.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Add Department Form (5 Cols) -->
+            <div class="lg:col-span-5 bg-ivory border border-espresso/15 p-6 sm:p-8 space-y-6 shadow-sm self-start">
+                <div class="border-b border-espresso/10 pb-4">
+                    <span class="text-xs font-mono uppercase tracking-widest text-bronze block">Institutional Registry</span>
+                    <h2 class="font-serif text-xl text-espresso">+ Add Department</h2>
+                </div>
+
+                {% if form.non_field_errors %}
+                <div class="p-3 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Department Name *</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Head of Department / Dean</label>
+                        {{ form.head_of_department }}
+                        {% if form.head_of_department.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.head_of_department.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Departmental Contact Email</label>
+                        {{ form.contact_email }}
+                        {% if form.contact_email.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.contact_email.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-espresso hover:bg-bronze text-ivory text-xs font-mono uppercase tracking-wider transition-colors font-medium">
+                        Register Department →
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Expertise — {{ expertise.area_name }} — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-16 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-xl mx-auto px-6 sm:px-8">
+        
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-10 shadow-sm space-y-6">
+            
+            <div class="space-y-1 border-b border-espresso/15 pb-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-bronze block">Expertise Management</span>
+                <h1 class="font-serif text-2xl text-espresso">
+                    Edit Domain Area.
+                </h1>
+                <p class="text-xs text-charcoal/60 font-mono">
+                    {{ university.name }}
+                </p>
+            </div>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Domain / Focus Area *</label>
+                    {{ form.area_name }}
+                    {% if form.area_name.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.area_name.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Associated Department (Optional)</label>
+                    {{ form.department }}
+                    {% if form.department.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.department.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Laboratory Facilities / Research Summary</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.description.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="pt-4 border-t border-espresso/15 flex items-center justify-between">
+                    <a href="{% url 'universities:expertise' %}" class="text-xs font-mono uppercase text-charcoal/60 hover:text-espresso">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-5 py-2.5 bg-espresso hover:bg-bronze text-ivory text-xs font-mono uppercase tracking-wider transition-colors font-medium">
+                        Update Expertise
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

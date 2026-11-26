@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In — SocioSolve{% endblock %}
+
+{% block messages %}{% endblock %}
+
+{% block content %}
+<section class="py-16 lg:py-24 bg-stone/20 text-charcoal min-h-[80vh] flex items-center">
+    <div class="max-w-md mx-auto w-full px-6 sm:px-8">
+        
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-10 shadow-sm space-y-8">
+            
+            <!-- Header -->
+            <div class="space-y-2 border-b border-espresso/15 pb-6">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Authentication</span>
+                <h1 class="font-serif text-3xl text-espresso tracking-tight">
+                    Sign In.
+                </h1>
+                <p class="text-xs text-charcoal/70 font-sans">
+                    Access your institutional workspace, submitted challenges, and active project squads.
+                </p>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                <div class="p-3 text-xs font-mono {% if message.tags == 'error' %}bg-red-100 text-red-900 border border-red-300{% elif message.tags == 'success' %}bg-green-100 text-green-900 border border-green-300{% else %}bg-stone/40 text-espresso border border-espresso/20{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Form -->
+            <form method="post" action="{% url 'accounts:login' %}{% if next %}?next={{ next }}{% endif %}" class="space-y-5">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="p-3 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Email Address</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Password</label>
+                    </div>
+                    {{ form.password }}
+                    {% if form.password.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.password.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full py-3.5 bg-espresso text-ivory text-sm font-medium tracking-wide hover:bg-bronze transition-colors duration-200">
+                        Sign In to SocioSolve
+                    </button>
+                </div>
+            </form>
+
+            <div class="pt-6 border-t border-espresso/10 text-center text-xs text-charcoal/70">
+                Do not have an account yet?
+                <a href="{% url 'accounts:register' %}" class="text-bronze font-medium hover:underline ml-1">Register Now →</a>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

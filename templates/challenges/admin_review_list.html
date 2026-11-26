@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Administrator Review Queue — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-20 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between pb-8 mb-8 border-b border-espresso/15 gap-4">
+            <div class="space-y-1">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Platform Governance</span>
+                <h1 class="font-serif text-3xl sm:text-4xl text-espresso tracking-tight">
+                    Challenge Review Queue.
+                </h1>
+                <p class="text-xs sm:text-sm text-charcoal/70 font-sans">
+                    Inspect, authenticate, and approve crowdsourced problem submissions prior to university discovery.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'admin:index' %}" class="px-4 py-2 bg-espresso text-ivory text-xs font-mono uppercase tracking-wider hover:bg-bronze transition-colors">
+                    Django Admin Console ↗
+                </a>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="space-y-2 mb-8">
+            {% for message in messages %}
+            <div class="p-3.5 text-xs font-mono {% if message.tags == 'error' %}bg-red-100 text-red-900 border border-red-300{% elif message.tags == 'success' %}bg-green-100 text-green-900 border border-green-300{% elif message.tags == 'warning' %}bg-amber-100 text-amber-900 border border-amber-300{% else %}bg-stone/40 text-espresso border border-espresso/20{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Governance Metrics -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+            <a href="?status=" class="p-4 bg-ivory border border-espresso/15 hover:border-bronze transition-colors">
+                <span class="block text-2xl font-serif text-espresso">{{ stats.total }}</span>
+                <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60">All Submissions</span>
+            </a>
+            <a href="?status=PENDING_REVIEW" class="p-4 bg-ivory border border-espresso/15 hover:border-bronze transition-colors {% if status_filter == 'PENDING_REVIEW' %}ring-2 ring-bronze{% endif %}">
+                <span class="block text-2xl font-serif text-bronze">{{ stats.pending }}</span>
+                <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60">Pending Review</span>
+            </a>
+            <a href="?status=APPROVED" class="p-4 bg-ivory border border-espresso/15 hover:border-bronze transition-colors {% if status_filter == 'APPROVED' %}ring-2 ring-bronze{% endif %}">
+                <span class="block text-2xl font-serif text-green-800">{{ stats.approved }}</span>
+                <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60">Approved & Live</span>
+            </a>
+            <a href="?status=OPEN_FOR_COLLABORATION" class="p-4 bg-ivory border border-espresso/15 hover:border-bronze transition-colors {% if status_filter == 'OPEN_FOR_COLLABORATION' %}ring-2 ring-bronze{% endif %}">
+                <span class="block text-2xl font-serif text-espresso">{{ stats.open_collab }}</span>
+                <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60">Open for Collab</span>
+            </a>
+            <a href="?status=REJECTED" class="p-4 bg-ivory border border-espresso/15 hover:border-bronze transition-colors {% if status_filter == 'REJECTED' %}ring-2 ring-bronze{% endif %}">
+                <span class="block text-2xl font-serif text-red-800">{{ stats.rejected }}</span>
+                <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60">Rejected / Revised</span>
+            </a>
+        </div>
+
+        <!-- Filter Sub-bar -->
+        <form method="get" class="flex flex-wrap items-center gap-3 bg-stone/20 border border-espresso/15 p-4 mb-8 text-xs font-mono">
+            <input type="hidden" name="status" value="{{ status_filter }}">
+            <div class="flex items-center gap-2">
+                <span>Category:</span>
+                <select name="category" class="px-2.5 py-1 bg-ivory border border-espresso/20 text-xs">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if category_filter == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span>Priority:</span>
+                <select name="priority" class="px-2.5 py-1 bg-ivory border border-espresso/20 text-xs">
+                    <option value="">All Priorities</option>
+                    {% for p_val, p_lbl in priorities %}
+                    <option value="{{ p_val }}" {% if priority_filter == p_val %}selected{% endif %}>{{ p_lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="px-4 py-1 bg-espresso text-ivory uppercase tracking-wider hover:bg-bronze ml-auto">
+                Filter Queue
+            </button>
+        </form>
+
+        <!-- Submissions Table -->
+        {% if challenges %}
+        <div class="bg-ivory border border-espresso/15 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs font-sans">
+                    <thead class="bg-stone/30 border-b border-espresso/15 text-[11px] font-mono uppercase text-espresso tracking-wider">
+                        <tr>
+                            <th class="py-3.5 px-6">Challenge</th>
+                            <th class="py-3.5 px-4">Submitter</th>
+                            <th class="py-3.5 px-4">Category</th>
+                            <th class="py-3.5 px-4">Location</th>
+                            <th class="py-3.5 px-4">Priority</th>
+                            <th class="py-3.5 px-4">Status</th>
+                            <th class="py-3.5 px-4">Submitted</th>
+                            <th class="py-3.5 px-6 text-right">Moderation</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-espresso/10">
+                        {% for ch in challenges %}
+                        <tr class="hover:bg-stone/10 transition-colors">
+                            <td class="py-4 px-6 font-medium text-espresso max-w-xs">
+                                <a href="{% url 'challenges:admin_review_detail' slug=ch.slug %}" class="hover:text-bronze">
+                                    {{ ch.title }}
+                                </a>
+                            </td>
+                            <td class="py-4 px-4">
+                                <div class="font-medium text-espresso">{{ ch.submitter.full_name }}</div>
+                                <div class="text-[11px] text-charcoal/60 font-mono">{{ ch.submitter.email }}</div>
+                            </td>
+                            <td class="py-4 px-4 font-mono text-charcoal/70">
+                                {{ ch.category.name }}
+                            </td>
+                            <td class="py-4 px-4 text-charcoal/70">
+                                {{ ch.location }}
+                            </td>
+                            <td class="py-4 px-4 font-mono">
+                                <span class="px-2 py-0.5 text-[10px] uppercase {% if ch.priority == 'CRITICAL' %}bg-red-100 text-red-900 border border-red-200{% elif ch.priority == 'HIGH' %}bg-bronze/20 text-bronze border border-bronze/30{% else %}bg-stone/30 text-espresso{% endif %}">
+                                    {{ ch.get_priority_display }}
+                                </span>
+                            </td>
+                            <td class="py-4 px-4 font-mono">
+                                <span class="px-2 py-0.5 text-[10px] uppercase {% if ch.status == 'APPROVED' or ch.status == 'OPEN_FOR_COLLABORATION' %}bg-green-100 text-green-900 border border-green-200{% elif ch.status == 'REJECTED' %}bg-red-100 text-red-900 border border-red-200{% else %}bg-stone/40 text-espresso border border-espresso/20{% endif %}">
+                                    {{ ch.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="py-4 px-4 font-mono text-charcoal/60">
+                                {{ ch.created_at|date:"M d, Y" }}
+                            </td>
+                            <td class="py-4 px-6 text-right font-mono">
+                                <a href="{% url 'challenges:admin_review_detail' slug=ch.slug %}" class="px-3 py-1.5 bg-espresso text-ivory text-[11px] uppercase tracking-wider hover:bg-bronze transition-colors">
+                                    Review & Decide →
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-ivory border border-espresso/15 p-16 text-center space-y-4">
+            <h3 class="font-serif text-2xl text-espresso">Review Queue Empty</h3>
+            <p class="text-xs sm:text-sm text-charcoal/70 max-w-md mx-auto">
+                No submissions matching status "{{ status_filter|default:'All' }}" currently require administrative attention.
+            </p>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

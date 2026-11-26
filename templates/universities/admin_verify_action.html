@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Evaluate Institution — {{ university.name }} — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-16 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-2xl mx-auto px-6 sm:px-8">
+        
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-10 shadow-sm space-y-6">
+            
+            <div class="space-y-1 border-b border-espresso/15 pb-4">
+                <div class="flex items-center gap-2 text-xs font-mono">
+                    <a href="{% url 'universities:admin_verification_queue' %}" class="text-charcoal/60 hover:text-bronze uppercase">← Accreditation Queue</a>
+                    <span class="text-charcoal/40">/</span>
+                    <span class="text-bronze uppercase">Evaluate Status</span>
+                </div>
+                <h1 class="font-serif text-2xl text-espresso tracking-tight">
+                    Accreditation Assessment.
+                </h1>
+                <p class="text-xs text-charcoal/70 font-sans">
+                    Confirming administrative legitimacy for <strong class="text-espresso">{{ university.name }}</strong>.
+                </p>
+            </div>
+
+            <!-- Institutional Summary Box -->
+            <div class="p-4 bg-stone/20 border border-espresso/10 space-y-2 text-xs font-mono">
+                <div>Code: <strong class="text-espresso">{{ university.code|default:"None" }}</strong></div>
+                <div>Location: {{ university.location }}</div>
+                <div>Website: {{ university.website|default:"Not provided" }}</div>
+                <div>Official Contact: {{ university.contact_email }}</div>
+                <div>Designated Admin User: {{ university.user.full_name }} ({{ university.user.email }})</div>
+                <div>Current Status: <strong class="text-espresso">{{ university.get_verification_status_display }}</strong></div>
+            </div>
+
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="p-3 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="space-y-3">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Accreditation Determination</label>
+                    <div class="space-y-2">
+                        {% for choice in form.action %}
+                        <label class="flex items-center text-xs font-mono text-espresso p-3 bg-stone/20 border border-espresso/10 cursor-pointer hover:border-bronze">
+                            {{ choice.tag }}
+                            <span class="ml-2 font-medium">{{ choice.choice_label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Verification Notes / Audit Log</label>
+                    {{ form.reason }}
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-espresso/15">
+                    <a href="{% url 'universities:admin_verification_queue' %}" class="text-xs font-mono uppercase text-charcoal/60 hover:text-espresso">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-6 py-3 bg-espresso hover:bg-bronze text-ivory text-xs font-mono uppercase tracking-wider transition-colors font-medium">
+                        Confirm Accreditation Status →
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

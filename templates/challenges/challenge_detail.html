@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ challenge.title }} — SocioSolve{% endblock %}
+
+{% block content %}
+<article class="py-12 lg:py-20 bg-ivory text-charcoal min-h-[85vh]">
+    <div class="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <!-- Breadcrumbs -->
+        <div class="mb-8 flex items-center justify-between border-b border-espresso/15 pb-4 text-xs font-mono text-charcoal/60">
+            <div class="flex items-center gap-2 uppercase tracking-wider">
+                <a href="{% url 'home' %}" class="hover:text-bronze">Home</a>
+                <span>/</span>
+                <a href="{% url 'challenges:list' %}" class="hover:text-bronze">Challenges</a>
+                <span>/</span>
+                <span class="text-bronze">{{ challenge.category.name }}</span>
+            </div>
+            <div>
+                <span>Ref #00{{ challenge.id }}</span>
+            </div>
+        </div>
+
+        <!-- Administrative Alerts / Rejection Notice -->
+        {% if challenge.status == 'REJECTED' %}
+        <div class="mb-8 p-6 bg-red-100 border border-red-300 text-red-900 space-y-2">
+            <div class="flex items-center gap-2 font-mono text-xs uppercase font-bold text-red-800">
+                <span>⚠ Administrative Review Notice: Submission Rejected</span>
+            </div>
+            <p class="text-sm font-sans">
+                {{ challenge.rejection_reason|default:"This submission did not meet the platform verification criteria." }}
+            </p>
+            {% if is_author %}
+            <div class="pt-2">
+                <a href="{% url 'challenges:edit' slug=challenge.slug %}" class="inline-block px-4 py-1.5 bg-red-900 text-ivory text-xs font-mono uppercase tracking-wider hover:bg-red-800">
+                    Edit & Re-submit for Review →
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% elif challenge.status == 'PENDING_REVIEW' %}
+        <div class="mb-8 p-5 bg-stone/40 border border-bronze/40 text-espresso flex items-center justify-between">
+            <div class="flex items-center gap-3 text-xs font-mono">
+                <span class="w-2.5 h-2.5 rounded-full bg-bronze animate-pulse"></span>
+                <span><strong>Status: Pending Review.</strong> This submission is visible exclusively to you and platform moderators.</span>
+            </div>
+            {% if is_admin %}
+            <a href="{% url 'challenges:admin_review_detail' slug=challenge.slug %}" class="px-3 py-1 bg-espresso text-ivory text-xs font-mono uppercase">
+                Review Submission
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Challenge Header -->
+        <header class="space-y-6 pb-8 border-b border-espresso/15">
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="px-3 py-1 bg-espresso text-ivory text-xs font-mono uppercase tracking-wider">
+                    {{ challenge.category.name }}
+                </span>
+                <span class="px-3 py-1 text-xs font-mono uppercase tracking-wider {% if challenge.priority == 'CRITICAL' %}bg-red-800 text-white{% elif challenge.priority == 'HIGH' %}bg-bronze text-white{% else %}bg-stone text-espresso{% endif %}">
+                    {{ challenge.get_priority_display }} Priority
+                </span>
+                <span class="px-3 py-1 bg-stone/30 text-espresso border border-espresso/15 text-xs font-mono uppercase">
+                    Status: {{ challenge.get_status_display }}
+                </span>
+                <span class="text-xs font-mono text-charcoal/60 ml-auto">
+                    Submitted {{ challenge.created_at|date:"F d, Y" }}
+                </span>
+            </div>
+
+            <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-espresso tracking-tight leading-tight text-balance">
+                {{ challenge.title }}
+            </h1>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs font-mono text-charcoal/70">
+                <div class="flex items-center gap-4">
+                    <span><strong>Location:</strong> {{ challenge.location }}</span>
+                    <span>&middot;</span>
+                    <span><strong>Submitter:</strong> {{ challenge.submitter.full_name }} {% if challenge.submitter.organization_name %}({{ challenge.submitter.organization_name }}){% endif %}</span>
+                </div>
+
+                <!-- Author Actions -->
+                {% if is_author or is_admin %}
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'challenges:edit' slug=challenge.slug %}" class="px-3.5 py-1.5 border border-espresso/30 text-espresso hover:border-bronze hover:text-bronze transition-colors">
+                        Edit Challenge
+                    </a>
+                    <a href="{% url 'challenges:delete' slug=challenge.slug %}" class="px-3.5 py-1.5 border border-red-800/40 text-red-800 hover:bg-red-800 hover:text-white transition-colors">
+                        Delete
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Main Layout: Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 py-10">
+            
+            <!-- Left Main Narrative (8 Cols) -->
+            <div class="lg:col-span-8 space-y-10">
+                
+                <!-- Main Documentary Photograph -->
+                {% if challenge.image %}
+                <div class="relative overflow-hidden aspect-[16/9] border border-espresso/15 bg-espresso/20 shadow-sm">
+                    <img src="{{ challenge.image.url }}" alt="{{ challenge.title }}" class="w-full h-full object-cover filter contrast-[1.04]">
+                    <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-ivory/90 text-[11px] font-mono text-espresso border border-espresso/10">
+                        Documentary Field Record &middot; {{ challenge.location }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Problem Description -->
+                <section class="space-y-4">
+                    <h2 class="font-serif text-2xl text-espresso border-b border-espresso/10 pb-2">
+                        Ground-Level Context & Pain Point
+                    </h2>
+                    <div class="text-sm sm:text-base text-charcoal/85 leading-relaxed font-sans space-y-4 whitespace-pre-line">
+                        {{ challenge.description }}
+                    </div>
+                </section>
+
+                <!-- Expected Solution -->
+                {% if challenge.expected_solution %}
+                <section class="space-y-4 bg-stone/15 border border-espresso/15 p-6 sm:p-8">
+                    <div class="text-xs uppercase tracking-widest text-bronze font-mono">
+                        Target Technological Horizon
+                    </div>
+                    <h2 class="font-serif text-2xl text-espresso">
+                        Desired Practical Solution
+                    </h2>
+                    <div class="text-sm sm:text-base text-charcoal/85 leading-relaxed font-sans whitespace-pre-line">
+                        {{ challenge.expected_solution }}
+                    </div>
+                </section>
+                {% endif %}
+
+                <!-- Required Skills -->
+                {% if challenge.required_skills %}
+                <section class="space-y-3">
+                    <h3 class="font-mono text-xs uppercase tracking-wider text-charcoal/60">
+                        Competencies & Engineering Disciplines Required
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% for skill in challenge.required_skills.split %}
+                        <span class="px-3 py-1 bg-stone/30 text-espresso text-xs font-mono border border-espresso/10">
+                            {{ skill|cut:"," }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                <!-- Supporting Documents & Attachments -->
+                <section class="space-y-4 pt-4 border-t border-espresso/10">
+                    <h2 class="font-serif text-xl text-espresso">
+                        Supporting Documents & Technical Data
+                    </h2>
+                    {% if attachments %}
+                    <div class="space-y-2">
+                        {% for att in attachments %}
+                        <div class="p-4 bg-ivory border border-espresso/15 flex items-center justify-between hover:border-bronze transition-colors">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-sm bg-espresso/10 flex items-center justify-center font-mono text-xs font-bold text-espresso">
+                                    {{ att.file_type|default:"DOC" }}
+                                </span>
+                                <div>
+                                    <h4 class="text-xs font-mono font-medium text-espresso">{{ att.title|default:att.file.name }}</h4>
+                                    <span class="text-[11px] text-charcoal/50 font-mono">Uploaded {{ att.uploaded_at|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                            <a href="{{ att.file.url }}" target="_blank" download class="px-3 py-1 bg-stone/30 hover:bg-bronze hover:text-ivory text-xs font-mono text-espresso transition-colors">
+                                Download File ↓
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-xs font-mono text-charcoal/50">
+                        No external documents or laboratory survey data attached to this submission.
+                    </p>
+                    {% endif %}
+                </section>
+
+            </div>
+
+            <!-- Right Sidebar: Stakeholder Collaboration & Metadata (4 Cols) -->
+            <div class="lg:col-span-4 space-y-8">
+                
+                <!-- University Adoption Express Interest Box -->
+                <div class="p-6 sm:p-8 bg-espresso text-ivory border border-espresso space-y-5 shadow-sm">
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-bronze block">
+                        University Adoption Protocol
+                    </span>
+                    <h3 class="font-serif text-2xl text-ivory">
+                        Adopt for Laboratory R&D
+                    </h3>
+                    <p class="text-xs sm:text-sm text-ivory/80 leading-relaxed font-sans font-light">
+                        Accredited higher education institutions can adopt this societal challenge as an official student capstone squad or faculty research project.
+                    </p>
+
+                    <div class="pt-2 border-t border-ivory/15 space-y-3">
+                        {% if can_request_adoption %}
+                        <div class="space-y-3">
+                            <span class="block text-xs font-mono text-bronze">ELIGIBLE INSTITUTIONAL USER</span>
+                            <p class="text-xs text-ivory/70 font-sans">
+                                Submit a formal technical adoption proposal on behalf of your institution to establish an applied student/faculty research squad.
+                            </p>
+                            <a href="{% url 'universities:adopt_challenge' slug=challenge.slug %}" class="block text-center w-full py-3 bg-bronze text-ivory text-xs font-mono uppercase tracking-wider hover:bg-ivory hover:text-espresso transition-colors font-medium">
+                                Submit University Adoption Bid ↗
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="space-y-3 text-xs text-ivory/70 font-sans">
+                            <p>
+                                Are you a university administrator or faculty mentor? Log in with an accredited university profile to apply for adoption.
+                            </p>
+                            <a href="{% url 'accounts:login' %}" class="inline-block text-xs font-mono uppercase tracking-wider text-bronze hover:underline">
+                                Sign In With University Profile →
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Submitter Profile Card -->
+                <div class="p-6 bg-stone/20 border border-espresso/15 space-y-4">
+                    <h4 class="font-serif text-lg text-espresso">
+                        Submitting Stakeholder
+                    </h4>
+                    <div class="space-y-1 text-xs font-sans text-charcoal/80">
+                        <div class="font-medium text-espresso text-sm">{{ challenge.submitter.full_name }}</div>
+                        {% if challenge.submitter.organization_name %}
+                        <div class="text-charcoal/70">{{ challenge.submitter.organization_name }}</div>
+                        {% endif %}
+                        <div class="text-bronze font-mono uppercase tracking-wider pt-1">{{ challenge.submitter.get_role_display }}</div>
+                    </div>
+                    {% if challenge.submitter.bio %}
+                    <p class="text-xs text-charcoal/70 italic border-t border-espresso/10 pt-3">
+                        "{{ challenge.submitter.bio }}"
+                    </p>
+                    {% endif %}
+                </div>
+
+                <!-- Quick Metadata -->
+                <div class="p-6 bg-ivory border border-espresso/15 space-y-3 text-xs font-mono">
+                    <div class="flex justify-between py-1 border-b border-espresso/10">
+                        <span class="text-charcoal/60">Category:</span>
+                        <span class="text-espresso font-medium">{{ challenge.category.name }}</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-espresso/10">
+                        <span class="text-charcoal/60">Geography:</span>
+                        <span class="text-espresso font-medium">{{ challenge.location }}</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-espresso/10">
+                        <span class="text-charcoal/60">Severity / Priority:</span>
+                        <span class="text-espresso font-medium">{{ challenge.get_priority_display }}</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-espresso/10">
+                        <span class="text-charcoal/60">Current Status:</span>
+                        <span class="text-bronze font-medium">{{ challenge.get_status_display }}</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span class="text-charcoal/60">Active Adoptions:</span>
+                        <span class="text-espresso font-medium">{{ adoption_requests.count }} Proposals</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</article>
+{% endblock %}

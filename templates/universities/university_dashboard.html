@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}University Portal — {{ university.name }} — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-10 lg:py-14 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-8">
+
+        <!-- Top Greeting Bar -->
+        <div class="p-6 sm:p-8 bg-espresso text-ivory flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
+            <div class="space-y-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-mono uppercase tracking-widest text-bronze">Institutional Portal</span>
+                    {% if university.verification_status == 'VERIFIED' %}
+                    <span class="px-2 py-0.5 bg-green-900/80 text-green-200 border border-green-600 text-[10px] font-mono uppercase">
+                        ✓ Accredited
+                    </span>
+                    {% else %}
+                    <span class="px-2 py-0.5 bg-amber-900/80 text-amber-200 border border-amber-600 text-[10px] font-mono uppercase">
+                        Accreditation Pending
+                    </span>
+                    {% endif %}
+                </div>
+                <h1 class="font-serif text-3xl text-ivory tracking-tight">
+                    {{ university.name }}
+                </h1>
+                <p class="text-xs text-ivory/70 font-sans max-w-xl">
+                    Manage institutional faculties, technical domain capabilities, and evaluate societal problem adoption bids.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 shrink-0">
+                <a href="{% url 'universities:challenge_discovery' %}" class="px-4 py-2.5 bg-bronze hover:bg-ivory hover:text-espresso text-ivory text-xs font-mono uppercase tracking-wider transition-colors font-medium">
+                    Explore & Match Challenges →
+                </a>
+                <a href="{% url 'universities:profile_edit' slug=university.slug %}" class="px-4 py-2.5 bg-ivory/10 hover:bg-ivory/20 text-ivory border border-ivory/20 text-xs font-mono uppercase tracking-wider transition-colors">
+                    Edit Profile
+                </a>
+            </div>
+        </div>
+
+        <!-- Profile Completion & Quick Links Bar -->
+        <div class="p-6 bg-ivory border border-espresso/15 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60">Institutional Profile Completion</span>
+                    <div class="flex items-center gap-3">
+                        <span class="font-serif text-2xl text-espresso">{{ profile_completion_pct }}%</span>
+                        <div class="w-48 sm:w-64 h-2.5 bg-stone/40 overflow-hidden">
+                            <div class="h-full bg-bronze transition-all" style="width: {{ profile_completion_pct }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-mono">
+                    <a href="{% url 'universities:departments' %}" class="px-3 py-2 bg-stone/20 hover:bg-stone/40 border border-espresso/15 text-espresso transition-colors">
+                        🏛️ Manage Departments ({{ total_departments }})
+                    </a>
+                    <a href="{% url 'universities:expertise' %}" class="px-3 py-2 bg-stone/20 hover:bg-stone/40 border border-espresso/15 text-espresso transition-colors">
+                        ⚙️ Manage Expertise ({{ total_expertise }})
+                    </a>
+                    <a href="{% url 'universities:detail' slug=university.slug %}" class="px-3 py-2 bg-stone/20 hover:bg-stone/40 border border-espresso/15 text-espresso transition-colors">
+                        👁️ Public Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric Counters Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="p-5 bg-ivory border border-espresso/15 shadow-sm">
+                <span class="block text-3xl font-serif text-espresso">{{ total_departments }}</span>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Departments</span>
+            </div>
+            <div class="p-5 bg-ivory border border-espresso/15 shadow-sm">
+                <span class="block text-3xl font-serif text-bronze">{{ total_expertise }}</span>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Expertise Domains</span>
+            </div>
+            <div class="p-5 bg-ivory border border-espresso/15 shadow-sm">
+                <span class="block text-3xl font-serif text-espresso">{{ available_challenges_count }}</span>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Open Challenges</span>
+            </div>
+            <div class="p-5 bg-ivory border border-espresso/15 shadow-sm">
+                <span class="block text-3xl font-serif text-espresso">{{ total_adoptions }}</span>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Bids Submitted</span>
+            </div>
+            <div class="p-5 bg-ivory border border-espresso/15 shadow-sm col-span-2 sm:col-span-1">
+                <span class="block text-3xl font-serif text-green-800">{{ approved_adoptions }}</span>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Approved Adoptions</span>
+            </div>
+        </div>
+
+        <!-- Two Column Main Layout: Recommended Challenges & Adoption Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Left: Rule-Based Recommended Challenges (7 Cols) -->
+            <div class="lg:col-span-7 bg-ivory border border-espresso/15 p-6 sm:p-8 space-y-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-espresso/10 pb-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-bronze block">Rule-Based Matching Engine</span>
+                        <h2 class="font-serif text-2xl text-espresso">Recommended Challenges</h2>
+                    </div>
+                    <a href="{% url 'universities:challenge_discovery' %}" class="text-xs font-mono text-bronze uppercase tracking-wider hover:underline">
+                        View All →
+                    </a>
+                </div>
+
+                {% if recommended_challenges %}
+                <div class="space-y-4">
+                    {% for item in recommended_challenges %}
+                    <div class="p-5 bg-stone/20 border border-espresso/15 space-y-3 hover:border-bronze transition-colors">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-mono text-bronze uppercase">
+                                {{ item.challenge.category.name }}
+                            </span>
+                            <!-- Matching Score Pill -->
+                            <span class="px-2.5 py-1 text-xs font-mono font-bold border {% if item.score >= 70 %}bg-green-100 text-green-900 border-green-300{% elif item.score >= 40 %}bg-amber-100 text-amber-900 border-amber-300{% else %}bg-stone/40 text-charcoal/70 border-espresso/20{% endif %}">
+                                {{ item.score }}/100 Match
+                            </span>
+                        </div>
+
+                        <div>
+                            <h3 class="font-serif text-lg text-espresso leading-snug">
+                                <a href="{% url 'challenges:detail' slug=item.challenge.slug %}" class="hover:text-bronze transition-colors">
+                                    {{ item.challenge.title }}
+                                </a>
+                            </h3>
+                            <span class="text-[11px] font-mono text-charcoal/60 block mt-0.5">
+                                📍 {{ item.challenge.location }} &middot; Priority: {{ item.challenge.priority }}
+                            </span>
+                        </div>
+
+                        <!-- Match Breakdown Explanation -->
+                        <div class="text-xs font-mono text-charcoal/70 bg-ivory p-3 border border-espresso/10 space-y-1">
+                            <p class="font-medium text-espresso">{{ item.match_data.category_match.explanation }}</p>
+                            {% if item.match_data.department_matches %}
+                            <p class="text-[11px] text-charcoal/60">
+                                Matched Depts: {% for d in item.match_data.department_matches %}{{ d.department_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                            </p>
+                            {% endif %}
+                            {% if item.match_data.expertise_matches %}
+                            <p class="text-[11px] text-charcoal/60">
+                                Matched Expertise: {% for e in item.match_data.expertise_matches %}{{ e.area_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                            </p>
+                            {% endif %}
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <a href="{% url 'challenges:detail' slug=item.challenge.slug %}" class="text-xs font-mono text-charcoal/70 hover:text-espresso">
+                                View Details →
+                            </a>
+                            {% if university.verification_status == 'VERIFIED' %}
+                            <a href="{% url 'universities:adopt_challenge' slug=item.challenge.slug %}" class="px-3 py-1.5 bg-bronze text-ivory text-xs font-mono uppercase tracking-wider hover:bg-espresso transition-colors font-medium">
+                                Submit Adoption Bid ↗
+                            </a>
+                            {% else %}
+                            <span class="text-[11px] font-mono text-charcoal/50 italic">Verification required to adopt</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs font-mono text-charcoal/50 italic py-6 text-center">
+                    No eligible open challenges currently available in the database.
+                </p>
+                {% endif %}
+            </div>
+
+            <!-- Right: Recent Adoption Pipeline Activity (5 Cols) -->
+            <div class="lg:col-span-5 bg-ivory border border-espresso/15 p-6 sm:p-8 space-y-6 shadow-sm">
+                <div class="border-b border-espresso/10 pb-4">
+                    <span class="text-xs font-mono uppercase tracking-widest text-bronze block">Institutional Portfolio</span>
+                    <h2 class="font-serif text-2xl text-espresso">Adoption Bids</h2>
+                </div>
+
+                {% if recent_activity %}
+                <div class="space-y-4">
+                    {% for req in recent_activity %}
+                    <div class="p-4 bg-stone/20 border border-espresso/10 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono text-charcoal/60">{{ req.created_at|date:"M d, Y" }}</span>
+                            {% if req.status == 'APPROVED' %}
+                            <span class="text-[10px] font-mono px-2 py-0.5 bg-green-100 text-green-900 border border-green-300">APPROVED</span>
+                            {% elif req.status == 'REJECTED' %}
+                            <span class="text-[10px] font-mono px-2 py-0.5 bg-red-100 text-red-900 border border-red-300">REJECTED</span>
+                            {% else %}
+                            <span class="text-[10px] font-mono px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300">PENDING REVIEW</span>
+                            {% endif %}
+                        </div>
+                        <h4 class="font-serif text-sm text-espresso font-medium leading-snug">
+                            <a href="{% url 'challenges:detail' slug=req.challenge.slug %}" class="hover:text-bronze transition-colors">
+                                {{ req.challenge.title }}
+                            </a>
+                        </h4>
+                        <p class="text-xs text-charcoal/70 font-sans line-clamp-2">
+                            {{ req.proposal }}
+                        </p>
+                        {% if req.review_notes %}
+                        <div class="p-2 bg-ivory border border-espresso/10 text-[11px] font-mono text-espresso">
+                            Reviewer Notes: {{ req.review_notes }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-10 space-y-3">
+                    <span class="text-2xl">📋</span>
+                    <p class="text-xs font-mono text-charcoal/50">Your institution has not submitted any challenge adoption proposals yet.</p>
+                    <a href="{% url 'universities:challenge_discovery' %}" class="inline-block px-4 py-2 bg-bronze text-ivory text-xs font-mono uppercase tracking-wider hover:bg-espresso transition-colors">
+                        Browse Challenges
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Institutional Accreditation Queue — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-10 lg:py-14 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-8">
+
+        <!-- Top Breadcrumbs -->
+        <div class="flex items-center justify-between border-b border-espresso/15 pb-4">
+            <div class="flex items-center gap-2 text-xs font-mono">
+                <span class="text-bronze uppercase">Platform Governance</span>
+                <span class="text-charcoal/40">/</span>
+                <span class="text-espresso font-semibold uppercase">Institutional Accreditation Queue</span>
+            </div>
+            <div class="flex gap-2">
+                <a href="{% url 'universities:admin_adoption_queue' %}" class="px-3 py-1.5 bg-ivory border border-espresso/20 text-xs font-mono uppercase tracking-wider hover:bg-stone/30 text-espresso transition-colors">
+                    Adoption Queue
+                </a>
+                <a href="{% url 'challenges:admin_review_list' %}" class="px-3 py-1.5 bg-ivory border border-espresso/20 text-xs font-mono uppercase tracking-wider hover:bg-stone/30 text-espresso transition-colors">
+                    Challenges Queue
+                </a>
+            </div>
+        </div>
+
+        <!-- Header and Metric Badges -->
+        <div class="space-y-4">
+            <h1 class="font-serif text-3xl sm:text-4xl text-espresso tracking-tight">
+                Institutional Accreditation Queue.
+            </h1>
+            <p class="text-sm text-charcoal/70 font-sans max-w-2xl">
+                Verify university administrative credentials, academic legitimacy, and authorization to submit societal challenge adoption bids.
+            </p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
+                <div class="p-4 bg-ivory border border-espresso/15 shadow-sm">
+                    <span class="block text-2xl font-serif text-espresso">{{ stats.total }}</span>
+                    <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Registered Institutions</span>
+                </div>
+                <div class="p-4 bg-ivory border border-espresso/15 shadow-sm">
+                    <span class="block text-2xl font-serif text-amber-700">{{ stats.pending }}</span>
+                    <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Pending Verification</span>
+                </div>
+                <div class="p-4 bg-ivory border border-espresso/15 shadow-sm">
+                    <span class="block text-2xl font-serif text-green-800">{{ stats.verified }}</span>
+                    <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Verified Partners</span>
+                </div>
+                <div class="p-4 bg-ivory border border-espresso/15 shadow-sm">
+                    <span class="block text-2xl font-serif text-red-800">{{ stats.rejected }}</span>
+                    <span class="text-xs font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Rejected</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex gap-2 border-b border-espresso/15 pb-2 text-xs font-mono">
+            <a href="?status=PENDING" class="px-4 py-2 {% if status_filter == 'PENDING' %}bg-espresso text-ivory{% else %}bg-ivory text-espresso hover:bg-stone/30{% endif %} border border-espresso/20 uppercase tracking-wider transition-colors">
+                Pending Accreditation ({{ stats.pending }})
+            </a>
+            <a href="?status=VERIFIED" class="px-4 py-2 {% if status_filter == 'VERIFIED' %}bg-espresso text-ivory{% else %}bg-ivory text-espresso hover:bg-stone/30{% endif %} border border-espresso/20 uppercase tracking-wider transition-colors">
+                Verified Partners ({{ stats.verified }})
+            </a>
+            <a href="?status=REJECTED" class="px-4 py-2 {% if status_filter == 'REJECTED' %}bg-espresso text-ivory{% else %}bg-ivory text-espresso hover:bg-stone/30{% endif %} border border-espresso/20 uppercase tracking-wider transition-colors">
+                Rejected ({{ stats.rejected }})
+            </a>
+            <a href="?status=" class="px-4 py-2 {% if not status_filter %}bg-espresso text-ivory{% else %}bg-ivory text-espresso hover:bg-stone/30{% endif %} border border-espresso/20 uppercase tracking-wider transition-colors">
+                All Institutions ({{ stats.total }})
+            </a>
+        </div>
+
+        <!-- Universities List -->
+        {% if universities %}
+        <div class="bg-ivory border border-espresso/15 divide-y divide-espresso/10 shadow-sm">
+            {% for uni in universities %}
+            <div class="p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:bg-stone/10 transition-colors">
+                <div class="space-y-2 max-w-3xl">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-mono font-bold px-2 py-0.5 bg-espresso text-ivory">
+                            {{ uni.code|default:"UNIV" }}
+                        </span>
+                        {% if uni.verification_status == 'VERIFIED' %}
+                        <span class="px-2 py-0.5 bg-green-100 text-green-900 border border-green-300 text-[10px] font-mono">VERIFIED</span>
+                        {% elif uni.verification_status == 'REJECTED' %}
+                        <span class="px-2 py-0.5 bg-red-100 text-red-900 border border-red-300 text-[10px] font-mono">REJECTED</span>
+                        {% else %}
+                        <span class="px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-mono">PENDING VERIFICATION</span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="font-serif text-xl text-espresso">
+                        <a href="{% url 'universities:detail' slug=uni.slug %}" class="hover:text-bronze transition-colors">
+                            {{ uni.name }}
+                        </a>
+                    </h3>
+
+                    <p class="text-xs text-charcoal/75 font-sans line-clamp-2">
+                        {{ uni.description }}
+                    </p>
+
+                    <div class="flex flex-wrap gap-4 text-xs font-mono text-charcoal/60 pt-1">
+                        <span>📍 {{ uni.location }}</span>
+                        <span>✉️ {{ uni.contact_email }}</span>
+                        {% if uni.contact_phone %}<span>📞 {{ uni.contact_phone }}</span>{% endif %}
+                        <span>Admin User: <strong>{{ uni.user.email|default:"Unassigned" }}</strong></span>
+                    </div>
+                </div>
+
+                <div class="shrink-0 self-start md:self-center flex gap-2">
+                    <a href="{% url 'universities:admin_verify_university' pk=uni.pk %}" class="px-4 py-2.5 bg-bronze hover:bg-espresso text-ivory text-xs font-mono uppercase tracking-wider transition-colors font-medium">
+                        Evaluate Accreditation →
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-12 text-center bg-ivory border border-espresso/15 space-y-3">
+            <span class="text-3xl">🏛️</span>
+            <h3 class="font-serif text-2xl text-espresso">No Institutions in Queue</h3>
+            <p class="text-xs font-mono text-charcoal/60">
+                No universities currently match the selected verification filter.
+            </p>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

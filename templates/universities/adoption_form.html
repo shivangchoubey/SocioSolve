@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Submit Adoption Proposal — {{ challenge.title }} — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-16 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-8">
+
+        <!-- Top Breadcrumbs -->
+        <div class="flex items-center justify-between border-b border-espresso/15 pb-4">
+            <div class="flex items-center gap-2 text-xs font-mono">
+                <a href="{% url 'challenges:detail' slug=challenge.slug %}" class="text-charcoal/60 hover:text-bronze uppercase">← Challenge Detail</a>
+                <span class="text-charcoal/40">/</span>
+                <span class="text-bronze uppercase">Adoption Proposal</span>
+            </div>
+            <a href="{% url 'universities:dashboard' %}" class="text-xs font-mono uppercase text-espresso hover:text-bronze">
+                Institutional Dashboard
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Left: Proposal Submission Form (7 Cols) -->
+            <div class="lg:col-span-7 bg-ivory border border-espresso/20 p-8 sm:p-10 shadow-sm space-y-6">
+                
+                <div class="space-y-2 border-b border-espresso/15 pb-6">
+                    <span class="text-xs uppercase tracking-widest text-bronze font-mono">Institutional R&D Bid</span>
+                    <h1 class="font-serif text-3xl text-espresso tracking-tight">
+                        Challenge Adoption Proposal.
+                    </h1>
+                    <p class="text-xs text-charcoal/70 font-sans">
+                        Submitting on behalf of <strong class="text-espresso">{{ university.name }}</strong> for review by platform administrators.
+                    </p>
+                </div>
+
+                {% if form.non_field_errors %}
+                <div class="p-4 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">
+                            Technical Methodology & Squad Execution Proposal *
+                        </label>
+                        {{ form.proposal }}
+                        {% if form.proposal.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.proposal.errors.0 }}</p>{% endif %}
+                        <p class="text-[11px] font-mono text-charcoal/50">Outline student squad roles, faculty mentorship oversight, and lab/testing schedule.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="block text-xs font-mono uppercase tracking-wider text-espresso">
+                                Estimated Duration (Months) *
+                            </label>
+                            {{ form.estimated_duration_months }}
+                            {% if form.estimated_duration_months.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.estimated_duration_months.errors.0 }}</p>{% endif %}
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block text-xs font-mono uppercase tracking-wider text-espresso">
+                                Proposed Lead Departments
+                            </label>
+                            {{ form.proposed_departments }}
+                            {% if form.proposed_departments.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.proposed_departments.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">
+                            Designated Institutional Expertise Domains
+                        </label>
+                        {{ form.relevant_expertise }}
+                        {% if form.relevant_expertise.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.relevant_expertise.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">
+                            Specialized Equipment, Lab, or Field Logistics Notes
+                        </label>
+                        {{ form.additional_notes }}
+                        {% if form.additional_notes.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.additional_notes.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div class="pt-6 border-t border-espresso/15 flex items-center justify-between">
+                        <a href="{% url 'challenges:detail' slug=challenge.slug %}" class="text-xs font-mono uppercase text-charcoal/60 hover:text-espresso">
+                            Cancel
+                        </a>
+                        <button type="submit" class="px-6 py-3 bg-espresso hover:bg-bronze text-ivory text-xs font-mono uppercase tracking-wider transition-colors font-medium">
+                            Submit Formal Adoption Bid →
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+
+            <!-- Right Sidebar: Challenge Context & Rule-Based Match Analysis (5 Cols) -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Challenge Brief Card -->
+                <div class="p-6 bg-ivory border border-espresso/15 space-y-4 shadow-sm">
+                    <span class="text-xs font-mono uppercase tracking-widest text-bronze block">Challenge Target</span>
+                    <h2 class="font-serif text-xl text-espresso leading-snug">{{ challenge.title }}</h2>
+                    <div class="text-xs font-mono text-charcoal/60">
+                        📍 {{ challenge.location }} &middot; Category: <span class="text-espresso font-medium">{{ challenge.category.name }}</span>
+                    </div>
+                    <p class="text-xs text-charcoal/80 font-sans leading-relaxed line-clamp-4">
+                        {{ challenge.description }}
+                    </p>
+                    {% if challenge.required_skills %}
+                    <div class="pt-3 border-t border-espresso/10">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-charcoal/60 block mb-1">Required Skills</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            {% for skill in challenge.required_skills.split %}
+                            <span class="px-2 py-0.5 bg-stone/30 text-espresso text-[11px] font-mono border border-espresso/10">
+                                {{ skill|cut:"," }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Match Analysis Card -->
+                {% if match_data %}
+                <div class="p-6 bg-espresso text-ivory border border-espresso space-y-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono uppercase tracking-widest text-bronze">Alignment Engine</span>
+                        <span class="text-lg font-mono font-bold text-ivory">{{ match_data.total_score }}/100</span>
+                    </div>
+
+                    <div class="space-y-2 text-xs font-mono text-ivory/80">
+                        <div class="flex justify-between border-b border-ivory/10 pb-1">
+                            <span>Category Alignment</span>
+                            <span>{{ match_data.category_score }} / 40</span>
+                        </div>
+                        <div class="flex justify-between border-b border-ivory/10 pb-1">
+                            <span>Department Match</span>
+                            <span>{{ match_data.department_score }} / 30</span>
+                        </div>
+                        <div class="flex justify-between border-b border-ivory/10 pb-1">
+                            <span>Expertise Match</span>
+                            <span>{{ match_data.expertise_score }} / 20</span>
+                        </div>
+                        <div class="flex justify-between pb-1">
+                            <span>Required Skills Match</span>
+                            <span>{{ match_data.skills_score }} / 10</span>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-ivory/70 font-sans italic pt-2 border-t border-ivory/10">
+                        {{ match_data.summary }}
+                    </p>
+                </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

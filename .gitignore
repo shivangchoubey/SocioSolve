@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+.env
+
+# Django
+db.sqlite3-journal
+media/*
+!media/challenges/
+!media/challenges/images/
+!media/challenges/images/images_374b94e8.jpg
+staticfiles/
+
+# Node
+node_modules/
+.npm/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SocioSolve — Societal Challenge Crowdsourcing & Collaboration Platform{% endblock %}</title>
+    <meta name="description" content="A national collaborative platform connecting grassroots communities, universities, and industries to solve critical societal challenges.">
+    
+    <!-- Google Fonts: DM Serif Display & DM Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    
+    <!-- Compiled Tailwind CSS -->
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-ivory text-charcoal font-sans antialiased min-h-screen flex flex-col selection:bg-bronze selection:text-ivory">
+    
+    {% include 'includes/navbar.html' %}
+    
+    {% block messages %}
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-6">
+        <div class="space-y-2">
+            {% for message in messages %}
+            <div class="p-4 text-xs font-mono flex items-center justify-between border {% if message.tags == 'error' %}bg-red-50 text-red-900 border-red-300{% elif message.tags == 'success' %}bg-emerald-50 text-emerald-900 border-emerald-300{% elif message.tags == 'warning' %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-stone/30 text-espresso border-espresso/20{% endif %} shadow-sm">
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endblock messages %}
+    
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+    
+    {% include 'includes/footer.html' %}
+
+    <!-- Bundled GSAP and Core Scripts -->
+    <script src="{% static 'js/app.bundle.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

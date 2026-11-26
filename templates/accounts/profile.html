@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Institutional Profile — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-20 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-4xl mx-auto px-6 sm:px-8">
+        
+        <!-- Header -->
+        <div class="bg-espresso text-ivory p-8 sm:p-10 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border border-espresso">
+            <div class="space-y-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-bronze">Active Profile</span>
+                <h1 class="font-serif text-3xl sm:text-4xl text-ivory font-normal">
+                    {{ user.full_name }}
+                </h1>
+                <div class="flex items-center gap-3 text-xs font-mono text-ivory/70">
+                    <span class="px-2.5 py-0.5 bg-bronze/30 text-bronze border border-bronze/40 uppercase">
+                        {{ user.get_role_display }}
+                    </span>
+                    <span>&middot;</span>
+                    <span>{{ user.email }}</span>
+                    {% if user.organization_name %}
+                    <span>&middot;</span>
+                    <span>{{ user.organization_name }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="{% url 'accounts:logout' %}" class="px-4 py-2 bg-ivory/10 hover:bg-ivory/20 text-ivory text-xs font-mono tracking-wider uppercase border border-ivory/20 transition-colors">
+                    Sign Out
+                </a>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="space-y-2 mb-8">
+            {% for message in messages %}
+            <div class="p-4 text-xs font-mono {% if message.tags == 'error' %}bg-red-100 text-red-900 border border-red-300{% elif message.tags == 'success' %}bg-green-100 text-green-900 border border-green-300{% else %}bg-stone/40 text-espresso border border-espresso/20{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Profile Settings Form -->
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-10 shadow-sm space-y-8">
+            <div class="border-b border-espresso/15 pb-4">
+                <h2 class="font-serif text-2xl text-espresso">Profile Details & Credentials</h2>
+                <p class="text-xs text-charcoal/70 font-sans">
+                    Keep your institutional affiliation, contact records, and expertise areas up to date.
+                </p>
+            </div>
+
+            <form method="post" action="{% url 'accounts:profile' %}" class="space-y-6">
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Full Name</label>
+                        {{ form.full_name }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Phone Number</label>
+                        {{ form.phone_number }}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Designation / Title</label>
+                        {{ form.designation }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Department or Research Field</label>
+                        {{ form.department_or_field }}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">City</label>
+                        {{ form.city }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">State / Province</label>
+                        {{ form.state }}
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Organization / Institution Name</label>
+                    {{ form.organization_name }}
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Website or LinkedIn URL</label>
+                    {{ form.website_or_linkedin }}
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Expertise Keywords</label>
+                    {{ form.expertise_tags }}
+                    <span class="block text-[11px] text-charcoal/50 font-mono">e.g. Drip Irrigation, Telemedicine, Sensor Networks, Drone Surveying</span>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Short Bio / Research Focus</label>
+                    {{ form.bio }}
+                </div>
+
+                <div class="pt-4 border-t border-espresso/10 flex justify-end">
+                    <button type="submit" class="px-8 py-3 bg-espresso text-ivory text-sm font-medium tracking-wide hover:bg-bronze transition-colors">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

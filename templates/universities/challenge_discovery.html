@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}University Challenge Discovery & Matching — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-10 lg:py-14 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-8">
+
+        <!-- Header -->
+        <div class="space-y-3 border-b border-espresso/15 pb-6">
+            <div class="flex items-center gap-2">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Institutional Matching Engine</span>
+                <span class="text-xs text-charcoal/40 font-mono">/</span>
+                <span class="text-xs uppercase tracking-widest text-charcoal/60 font-mono">Challenge Discovery</span>
+            </div>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h1 class="font-serif text-3xl sm:text-4xl text-espresso tracking-tight">
+                        Challenge Matching Portal.
+                    </h1>
+                    <p class="text-sm text-charcoal/70 font-sans max-w-2xl mt-1">
+                        Discover verified societal challenges dynamically scored against {{ university.name|default:"your institution's" }} academic departments and domain expertise.
+                    </p>
+                </div>
+                {% if university %}
+                <div class="text-xs font-mono px-3 py-2 bg-ivory border border-espresso/15 self-start md:self-auto">
+                    Matched against: <strong class="text-espresso">{{ university.name }}</strong> ({{ university.departments.count }} depts, {{ university.expertise_areas.count }} expertise)
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <form method="get" class="p-5 bg-ivory border border-espresso/15 shadow-sm space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-4">
+                    <input type="text" name="q" value="{{ query }}" placeholder="Search title, description, skills..." class="w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-xs font-mono">
+                </div>
+                <div class="md:col-span-2">
+                    <select name="category" class="w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-xs font-mono">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <select name="priority" class="w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-xs font-mono">
+                        <option value="">All Priorities</option>
+                        <option value="CRITICAL" {% if selected_priority == 'CRITICAL' %}selected{% endif %}>Critical</option>
+                        <option value="HIGH" {% if selected_priority == 'HIGH' %}selected{% endif %}>High</option>
+                        <option value="MEDIUM" {% if selected_priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                        <option value="LOW" {% if selected_priority == 'LOW' %}selected{% endif %}>Low</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <select name="sort" class="w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-xs font-mono">
+                        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest First</option>
+                        <option value="match" {% if selected_sort == 'match' %}selected{% endif %}>Highest Match Score</option>
+                        <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2 flex gap-2">
+                    <button type="submit" class="w-full py-2.5 bg-bronze text-ivory text-xs font-mono uppercase tracking-wider hover:bg-espresso transition-colors font-medium">
+                        Filter
+                    </button>
+                    {% if query or selected_category or selected_priority or selected_sort != 'newest' %}
+                    <a href="{% url 'universities:challenge_discovery' %}" class="px-3 py-2.5 bg-stone/40 hover:bg-stone/60 text-espresso text-xs font-mono flex items-center justify-center transition-colors">
+                        ✕
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+
+        <!-- Challenges Grid -->
+        {% if items %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for item in items %}
+            <article class="bg-ivory border border-espresso/15 p-6 sm:p-7 flex flex-col justify-between hover:border-bronze transition-colors shadow-sm space-y-5">
+                
+                <div class="space-y-4">
+                    <!-- Top Match Badge & Category -->
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-mono text-bronze uppercase font-medium">
+                            {{ item.challenge.category.name }}
+                        </span>
+                        {% if item.match_info %}
+                        <span class="px-2.5 py-1 text-xs font-mono font-bold border {% if item.match_info.total_score >= 70 %}bg-green-100 text-green-900 border-green-300{% elif item.match_info.total_score >= 40 %}bg-amber-100 text-amber-900 border-amber-300{% else %}bg-stone/40 text-charcoal/70 border-espresso/20{% endif %}">
+                            {{ item.match_info.total_score }}% Match
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Title & Location -->
+                    <div>
+                        <h2 class="font-serif text-xl text-espresso leading-snug">
+                            <a href="{% url 'challenges:detail' slug=item.challenge.slug %}" class="hover:text-bronze transition-colors">
+                                {{ item.challenge.title }}
+                            </a>
+                        </h2>
+                        <span class="text-xs font-mono text-charcoal/60 block mt-1">
+                            📍 {{ item.challenge.location }} &middot; Priority: <strong class="text-espresso">{{ item.challenge.priority }}</strong>
+                        </span>
+                    </div>
+
+                    <!-- Problem Excerpt -->
+                    <p class="text-xs text-charcoal/80 font-sans leading-relaxed line-clamp-3">
+                        {{ item.challenge.description }}
+                    </p>
+
+                    <!-- Matching Explanation Pill -->
+                    {% if item.match_info %}
+                    <div class="p-3 bg-stone/20 border border-espresso/10 text-xs font-mono space-y-1">
+                        <div class="text-espresso font-medium">Score Breakdown:</div>
+                        <div class="grid grid-cols-2 gap-1 text-[11px] text-charcoal/70">
+                            <span>Category: {{ item.match_info.category_score }}/40</span>
+                            <span>Depts: {{ item.match_info.department_score }}/30</span>
+                            <span>Expertise: {{ item.match_info.expertise_score }}/20</span>
+                            <span>Skills: {{ item.match_info.skills_score }}/10</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Footer CTAs -->
+                <div class="pt-4 border-t border-espresso/10 flex items-center justify-between gap-2">
+                    <a href="{% url 'challenges:detail' slug=item.challenge.slug %}" class="text-xs font-mono text-charcoal/70 hover:text-espresso">
+                        View Details →
+                    </a>
+
+                    {% if item.is_adopted_by_us %}
+                    <span class="text-xs font-mono px-3 py-1 bg-stone/30 text-espresso border border-espresso/15">
+                        Bid Submitted
+                    </span>
+                    {% elif item.is_eligible_for_adoption %}
+                        {% if university.verification_status == 'VERIFIED' %}
+                        <a href="{% url 'universities:adopt_challenge' slug=item.challenge.slug %}" class="px-3 py-1.5 bg-bronze text-ivory text-xs font-mono uppercase tracking-wider hover:bg-espresso transition-colors font-medium">
+                            Adopt Challenge ↗
+                        </a>
+                        {% else %}
+                        <span class="text-[11px] font-mono text-charcoal/50 italic">Verification pending</span>
+                        {% endif %}
+                    {% else %}
+                    <span class="text-[11px] font-mono text-charcoal/50 italic">
+                        {{ item.challenge.get_status_display }}
+                    </span>
+                    {% endif %}
+                </div>
+
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="flex justify-center gap-2 pt-6">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" class="px-4 py-2 bg-ivory border border-espresso/20 text-xs font-mono text-espresso hover:bg-stone/30">
+                ← Previous
+            </a>
+            {% endif %}
+            <span class="px-4 py-2 bg-ivory border border-espresso/20 text-xs font-mono text-charcoal/60">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" class="px-4 py-2 bg-ivory border border-espresso/20 text-xs font-mono text-espresso hover:bg-stone/30">
+                Next →
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="p-12 text-center bg-ivory border border-espresso/15 space-y-4">
+            <span class="text-3xl">🔍</span>
+            <h3 class="font-serif text-2xl text-espresso">No Challenges Found</h3>
+            <p class="text-xs text-charcoal/60 font-mono max-w-md mx-auto">
+                No active challenges match your selected filters. Try broadening your keywords.
+            </p>
+            <a href="{% url 'universities:challenge_discovery' %}" class="inline-block px-4 py-2 bg-espresso text-ivory text-xs font-mono uppercase tracking-wider hover:bg-bronze transition-colors">
+                Clear Filters
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirm Deletion — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-16 lg:py-24 bg-stone/20 text-charcoal min-h-[80vh] flex items-center">
+    <div class="max-w-md mx-auto w-full px-6">
+        
+        <div class="bg-ivory border border-red-800/30 p-8 sm:p-10 shadow-sm space-y-6">
+            
+            <div class="space-y-2 border-b border-espresso/15 pb-4">
+                <span class="text-xs uppercase tracking-widest text-red-900 font-mono">Irreversible Action</span>
+                <h1 class="font-serif text-2xl text-espresso">
+                    Confirm Deletion.
+                </h1>
+            </div>
+
+            <p class="text-xs sm:text-sm text-charcoal/80 font-sans leading-relaxed">
+                Are you sure you want to permanently delete the challenge <strong>"{{ challenge.title }}"</strong>?
+            </p>
+            <p class="text-xs text-charcoal/60 font-mono">
+                All associated metadata and uploaded documents will be removed. This operation cannot be undone.
+            </p>
+
+            <form method="post" action="{% url 'challenges:delete' slug=challenge.slug %}" class="pt-4 flex items-center justify-between border-t border-espresso/10">
+                {% csrf_token %}
+                <a href="{% url 'challenges:detail' slug=challenge.slug %}" class="text-xs font-mono text-charcoal/60 hover:text-espresso">
+                    Cancel
+                </a>
+                <button type="submit" class="px-5 py-2.5 bg-red-900 text-ivory text-xs font-mono uppercase tracking-wider hover:bg-red-800 transition-colors">
+                    Permanently Delete
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

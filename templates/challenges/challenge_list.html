@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Discover Societal Challenges — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-20 bg-ivory text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <!-- Header & Breadcrumbs -->
+        <div class="mb-10 space-y-4 border-b border-espresso/15 pb-8">
+            <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-charcoal/60">
+                <a href="{% url 'home' %}" class="hover:text-bronze">Home</a>
+                <span>/</span>
+                <span class="text-bronze">Societal Challenges</span>
+            </div>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-espresso tracking-tight">
+                        Problems Worth Solving.
+                    </h1>
+                    <p class="text-sm sm:text-base text-charcoal/70 max-w-2xl mt-2 font-sans">
+                        Browse real grassroots societal challenges crowdsourced from rural communities and NGOs—ready for academic capstones, laboratory engineering, and industry sponsorship.
+                    </p>
+                </div>
+                <div>
+                    <a href="{% url 'challenges:submit' %}" class="inline-flex items-center gap-2 px-5 py-3 bg-espresso text-ivory text-xs font-medium uppercase tracking-wider hover:bg-bronze transition-colors">
+                        <span>Submit a Challenge</span>
+                        <span>↗</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <form method="get" action="{% url 'challenges:list' %}" class="bg-stone/20 border border-espresso/15 p-6 mb-12 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- Search Keyword -->
+                <div>
+                    <label class="block text-[11px] font-mono uppercase tracking-wider text-espresso mb-1">Search Keywords</label>
+                    <input type="text" name="q" value="{{ query }}" placeholder="Title, location, or skills..." 
+                           class="w-full px-3.5 py-2 bg-ivory border border-espresso/20 text-xs text-charcoal focus:outline-none focus:border-bronze">
+                </div>
+
+                <!-- Category -->
+                <div>
+                    <label class="block text-[11px] font-mono uppercase tracking-wider text-espresso mb-1">Category</label>
+                    <select name="category" class="w-full px-3.5 py-2 bg-ivory border border-espresso/20 text-xs text-charcoal focus:outline-none focus:border-bronze">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+                            {{ cat.name }} ({{ cat.ch_count }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Priority -->
+                <div>
+                    <label class="block text-[11px] font-mono uppercase tracking-wider text-espresso mb-1">Priority</label>
+                    <select name="priority" class="w-full px-3.5 py-2 bg-ivory border border-espresso/20 text-xs text-charcoal focus:outline-none focus:border-bronze">
+                        <option value="">All Priorities</option>
+                        <option value="CRITICAL" {% if selected_priority == 'CRITICAL' %}selected{% endif %}>Critical Priority</option>
+                        <option value="HIGH" {% if selected_priority == 'HIGH' %}selected{% endif %}>High Priority</option>
+                        <option value="MEDIUM" {% if selected_priority == 'MEDIUM' %}selected{% endif %}>Medium Priority</option>
+                        <option value="LOW" {% if selected_priority == 'LOW' %}selected{% endif %}>Low Priority</option>
+                    </select>
+                </div>
+
+                <!-- Sort -->
+                <div>
+                    <label class="block text-[11px] font-mono uppercase tracking-wider text-espresso mb-1">Sort By</label>
+                    <select name="sort" class="w-full px-3.5 py-2 bg-ivory border border-espresso/20 text-xs text-charcoal focus:outline-none focus:border-bronze">
+                        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Submissions</option>
+                        <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                        <option value="priority" {% if selected_sort == 'priority' %}selected{% endif %}>Priority Level</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Toolbar Actions -->
+            <div class="flex items-center justify-between pt-2 border-t border-espresso/10">
+                <div class="text-xs font-mono text-charcoal/60">
+                    Showing <strong class="text-espresso">{{ total_results }}</strong> verified societal challenges
+                </div>
+                <div class="flex items-center gap-3">
+                    {% if query or selected_category or selected_priority or selected_location %}
+                    <a href="{% url 'challenges:list' %}" class="text-xs text-charcoal/60 hover:text-espresso font-mono">Clear Filters</a>
+                    {% endif %}
+                    <button type="submit" class="px-5 py-2 bg-espresso text-ivory text-xs font-medium uppercase tracking-wider hover:bg-bronze transition-colors">
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Challenge Cards Grid -->
+        {% if challenges %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for challenge in challenges %}
+            <article class="bg-ivory border border-espresso/15 flex flex-col justify-between overflow-hidden hover:border-bronze hover:shadow-md transition-all group">
+                
+                <div>
+                    <!-- Photographic Header -->
+                    <div class="relative h-56 bg-espresso/20 overflow-hidden">
+                        {% if challenge.image %}
+                        <img src="{{ challenge.image.url }}" alt="{{ challenge.title }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        {% else %}
+                        <div class="w-full h-full bg-stone/40 flex items-center justify-center text-espresso/40 font-mono text-xs">
+                            Documentary Photo Pending
+                        </div>
+                        {% endif %}
+
+                        <div class="absolute top-3 left-3 flex gap-2">
+                            <span class="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider bg-espresso text-ivory">
+                                {{ challenge.category.name }}
+                            </span>
+                            <span class="px-2 py-1 text-[11px] font-mono uppercase tracking-wider {% if challenge.priority == 'CRITICAL' %}bg-red-800 text-white{% elif challenge.priority == 'HIGH' %}bg-bronze text-white{% else %}bg-stone text-espresso{% endif %}">
+                                {{ challenge.get_priority_display }}
+                            </span>
+                        </div>
+
+                        <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 bg-ivory/90 text-[11px] font-mono text-espresso border border-espresso/10">
+                            {{ challenge.location }}
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="p-6 space-y-3">
+                        <div class="flex items-center justify-between text-xs font-mono text-charcoal/50">
+                            <span>REF #00{{ challenge.id }}</span>
+                            <span class="text-bronze font-medium">{{ challenge.get_status_display }}</span>
+                        </div>
+
+                        <h3 class="font-serif text-xl text-espresso group-hover:text-bronze transition-colors leading-snug">
+                            <a href="{% url 'challenges:detail' slug=challenge.slug %}">
+                                {{ challenge.title }}
+                            </a>
+                        </h3>
+
+                        <p class="text-xs sm:text-sm text-charcoal/80 font-sans leading-relaxed line-clamp-3">
+                            {{ challenge.description }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="p-6 pt-0 border-t border-espresso/10 mt-4 flex items-center justify-between text-xs">
+                    <div class="text-charcoal/60 truncate max-w-[180px]">
+                        By <span class="text-espresso font-medium">{{ challenge.submitter.organization_name|default:challenge.submitter.full_name }}</span>
+                    </div>
+                    <a href="{% url 'challenges:detail' slug=challenge.slug %}" class="font-serif font-medium text-espresso group-hover:text-bronze group-hover:translate-x-1 transition-all">
+                        View Details →
+                    </a>
+                </div>
+
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="mt-16 pt-8 border-t border-espresso/15 flex items-center justify-between text-xs font-mono">
+            <div>
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" 
+                   class="px-4 py-2 border border-espresso/20 hover:border-espresso text-espresso">
+                    ← Previous
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="text-charcoal/60">
+                Page <strong class="text-espresso">{{ page_obj.number }}</strong> of {{ page_obj.paginator.num_pages }}
+            </div>
+
+            <div>
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" 
+                   class="px-4 py-2 border border-espresso/20 hover:border-espresso text-espresso">
+                    Next →
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="bg-stone/15 border border-espresso/15 p-16 text-center space-y-4 my-12">
+            <span class="w-12 h-12 mx-auto rounded-full bg-stone/40 text-espresso flex items-center justify-center font-serif text-2xl font-bold">
+                !
+            </span>
+            <h3 class="font-serif text-2xl text-espresso">No Societal Challenges Found</h3>
+            <p class="text-xs sm:text-sm text-charcoal/70 max-w-md mx-auto">
+                No verified challenges matched your search filters. Try broadening your criteria or reset the search filters.
+            </p>
+            <div class="pt-2">
+                <a href="{% url 'challenges:list' %}" class="inline-block px-4 py-2 bg-espresso text-ivory text-xs font-mono uppercase tracking-wider hover:bg-bronze">
+                    Reset All Filters
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ action_title }} — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-16 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-3xl mx-auto px-6 sm:px-8">
+        
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-10 shadow-sm space-y-8">
+            
+            <div class="space-y-2 border-b border-espresso/15 pb-6">
+                <div class="flex items-center gap-2 text-xs font-mono">
+                    <a href="{% url 'universities:dashboard' %}" class="text-charcoal/60 hover:text-bronze uppercase">← University Portal</a>
+                    <span class="text-charcoal/40">/</span>
+                    <span class="text-bronze uppercase">Profile Management</span>
+                </div>
+                <h1 class="font-serif text-3xl text-espresso tracking-tight">
+                    {{ action_title }}
+                </h1>
+                <p class="text-xs text-charcoal/70 font-sans">
+                    Keep institutional accreditation data, research infrastructure descriptions, and contact coordinates up to date.
+                </p>
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="p-4 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Institution Full Name *</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Institutional Acronym / Code</label>
+                        {{ form.code }}
+                        {% if form.code.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.code.errors.0 }}</p>{% endif %}
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Location (City, State) *</label>
+                        {{ form.location }}
+                        {% if form.location.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.location.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Institutional Overview & Laboratory Infrastructure *</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.description.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Official Website</label>
+                        {{ form.website }}
+                        {% if form.website.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.website.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Contact Email *</label>
+                        {{ form.contact_email }}
+                        {% if form.contact_email.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.contact_email.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Contact Phone</label>
+                        {{ form.contact_phone }}
+                        {% if form.contact_phone.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.contact_phone.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Institutional Emblem / Logo</label>
+                    {{ form.logo }}
+                    {% if form.logo.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.logo.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="pt-6 border-t border-espresso/15 flex items-center justify-between">
+                    <a href="{% url 'universities:dashboard' %}" class="text-xs font-mono uppercase text-charcoal/60 hover:text-espresso">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-6 py-3 bg-espresso hover:bg-bronze text-ivory text-xs font-mono uppercase tracking-wider transition-colors font-medium">
+                        Save Institutional Profile →
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

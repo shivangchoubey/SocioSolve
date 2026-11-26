@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Challenge — {{ challenge.title }}{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-20 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-3xl mx-auto px-6 sm:px-8">
+        
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-12 shadow-sm space-y-8">
+            
+            <div class="space-y-2 border-b border-espresso/15 pb-6">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Contributor Revision</span>
+                <h1 class="font-serif text-3xl text-espresso tracking-tight">
+                    Edit Challenge Details.
+                </h1>
+                <p class="text-xs sm:text-sm text-charcoal/70 font-sans">
+                    Refine problem specifics, update field metrics, or adjust expected technological scope.
+                </p>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                <div class="p-3 text-xs font-mono {% if message.tags == 'error' %}bg-red-100 text-red-900 border border-red-300{% elif message.tags == 'success' %}bg-green-100 text-green-900 border border-green-300{% else %}bg-stone/40 text-espresso border border-espresso/20{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" action="{% url 'challenges:edit' slug=challenge.slug %}" class="space-y-6">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="p-3 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Challenge Headline *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.title.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Category *</label>
+                        {{ form.category }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Priority Level *</label>
+                        {{ form.priority }}
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Location *</label>
+                    {{ form.location }}
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Problem Context *</label>
+                    {{ form.description }}
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Desired Practical Solution</label>
+                    {{ form.expected_solution }}
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Required Competencies</label>
+                    {{ form.required_skills }}
+                </div>
+
+                <div class="p-4 bg-stone/20 border border-espresso/15 space-y-2">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Replace Photograph</label>
+                    {{ form.image }}
+                </div>
+
+                <div class="pt-4 border-t border-espresso/10 flex items-center justify-between">
+                    <a href="{% url 'challenges:detail' slug=challenge.slug %}" class="text-xs font-mono text-charcoal/60 hover:text-espresso">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-8 py-3 bg-espresso text-ivory text-xs font-medium uppercase tracking-wider hover:bg-bronze transition-colors">
+                        Save & Re-submit Challenge →
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

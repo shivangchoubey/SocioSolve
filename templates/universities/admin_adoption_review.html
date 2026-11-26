@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Evaluate Adoption Proposal #{{ adoption.id }} — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-10 lg:py-14 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-8">
+
+        <!-- Top Breadcrumbs -->
+        <div class="flex items-center justify-between border-b border-espresso/15 pb-4">
+            <div class="flex items-center gap-2 text-xs font-mono">
+                <a href="{% url 'universities:admin_adoption_queue' %}" class="text-charcoal/60 hover:text-bronze uppercase">← Adoption Queue</a>
+                <span class="text-charcoal/40">/</span>
+                <span class="text-bronze uppercase">Proposal Evaluation #{{ adoption.id }}</span>
+            </div>
+            <a href="{% url 'universities:admin_adoption_queue' %}" class="text-xs font-mono uppercase text-espresso hover:text-bronze">
+                Return to Queue
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Left: Proposal Full Narrative & Action Form (7 Cols) -->
+            <div class="lg:col-span-7 bg-ivory border border-espresso/20 p-8 sm:p-10 shadow-sm space-y-8">
+                
+                <div class="space-y-2 border-b border-espresso/15 pb-6">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs uppercase tracking-widest text-bronze font-mono">Adoption Assessment</span>
+                        <span class="px-2 py-0.5 text-xs font-mono border {% if adoption.status == 'APPROVED' %}bg-green-100 text-green-900 border-green-300{% elif adoption.status == 'REJECTED' %}bg-red-100 text-red-900 border-red-300{% else %}bg-amber-100 text-amber-900 border-amber-300{% endif %}">
+                            {{ adoption.get_status_display }}
+                        </span>
+                    </div>
+                    <h1 class="font-serif text-3xl text-espresso tracking-tight">
+                        {{ challenge.title }}
+                    </h1>
+                    <p class="text-xs text-charcoal/70 font-mono">
+                        Proposed by <strong class="text-espresso">{{ university.name }}</strong> &middot; Submitted {{ adoption.created_at|date:"F d, Y" }}
+                    </p>
+                </div>
+
+                <!-- Proposed Technical Methodology -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-charcoal/60">Technical Proposal & Squad Composition</h3>
+                    <div class="p-5 bg-stone/20 border border-espresso/10 text-xs sm:text-sm font-sans text-charcoal/90 leading-relaxed whitespace-pre-line">
+                        {{ adoption.proposal }}
+                    </div>
+                </div>
+
+                <!-- Specific Logistical Considerations -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+                    <div class="p-4 bg-stone/20 border border-espresso/10 space-y-1">
+                        <span class="text-charcoal/50 uppercase block">Estimated Duration</span>
+                        <span class="text-espresso font-bold text-sm">{{ adoption.estimated_duration_months }} Months</span>
+                    </div>
+                    <div class="p-4 bg-stone/20 border border-espresso/10 space-y-1">
+                        <span class="text-charcoal/50 uppercase block">Lead Departments</span>
+                        <span class="text-espresso font-bold">{{ adoption.proposed_departments|default:"Not specified" }}</span>
+                    </div>
+                </div>
+
+                {% if adoption.relevant_expertise %}
+                <div class="p-4 bg-stone/20 border border-espresso/10 space-y-1 text-xs font-mono">
+                    <span class="text-charcoal/50 uppercase block">Claimed Domain Capabilities</span>
+                    <span class="text-espresso">{{ adoption.relevant_expertise }}</span>
+                </div>
+                {% endif %}
+
+                {% if adoption.additional_notes %}
+                <div class="p-4 bg-stone/20 border border-espresso/10 space-y-1 text-xs font-mono">
+                    <span class="text-charcoal/50 uppercase block">Equipment & Field Logistics Notes</span>
+                    <p class="text-charcoal/80 font-sans text-xs">{{ adoption.additional_notes }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Review Form -->
+                <form method="post" class="space-y-6 pt-6 border-t border-espresso/15">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="p-3 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <div class="space-y-3">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Administrative Determination</label>
+                        <div class="space-y-2">
+                            {% for choice in form.action %}
+                            <label class="flex items-center text-xs font-mono text-espresso p-3 bg-stone/20 border border-espresso/10 cursor-pointer hover:border-bronze">
+                                {{ choice.tag }}
+                                <span class="ml-2 font-medium">{{ choice.choice_label }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Reviewer Evaluation Feedback / Directives</label>
+                        {{ form.review_notes }}
+                        {% if form.review_notes.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.review_notes.errors.0 }}</p>{% endif %}
+                        <p class="text-[11px] font-mono text-charcoal/50">Mandatory when rejecting the adoption proposal.</p>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <a href="{% url 'universities:admin_adoption_queue' %}" class="text-xs font-mono uppercase text-charcoal/60 hover:text-espresso">
+                            Cancel
+                        </a>
+                        <button type="submit" class="px-6 py-3 bg-espresso hover:bg-bronze text-ivory text-xs font-mono uppercase tracking-wider transition-colors font-medium">
+                            Record Official Determination →
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+
+            <!-- Right Sidebar: Alignment Metrics & University Context (5 Cols) -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Rule-Based Score Card -->
+                {% if match_data %}
+                <div class="p-6 bg-espresso text-ivory border border-espresso space-y-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono uppercase tracking-widest text-bronze">Algorithmic Alignment</span>
+                        <span class="text-xl font-mono font-bold text-ivory">{{ match_data.total_score }}/100</span>
+                    </div>
+
+                    <div class="space-y-2 text-xs font-mono text-ivory/80">
+                        <div class="flex justify-between border-b border-ivory/10 pb-1">
+                            <span>Category Fit</span>
+                            <span>{{ match_data.category_score }} / 40</span>
+                        </div>
+                        <div class="flex justify-between border-b border-ivory/10 pb-1">
+                            <span>Department Match</span>
+                            <span>{{ match_data.department_score }} / 30</span>
+                        </div>
+                        <div class="flex justify-between border-b border-ivory/10 pb-1">
+                            <span>Expertise Match</span>
+                            <span>{{ match_data.expertise_score }} / 20</span>
+                        </div>
+                        <div class="flex justify-between pb-1">
+                            <span>Skills Match</span>
+                            <span>{{ match_data.skills_score }} / 10</span>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-ivory/70 font-sans italic pt-2 border-t border-ivory/10">
+                        {{ match_data.summary }}
+                    </p>
+                </div>
+                {% endif %}
+
+                <!-- University Credentials -->
+                <div class="p-6 bg-ivory border border-espresso/15 space-y-4 shadow-sm">
+                    <span class="text-xs font-mono uppercase tracking-widest text-bronze block">Institutional Credentials</span>
+                    <h3 class="font-serif text-lg text-espresso">{{ university.name }}</h3>
+                    <div class="text-xs font-mono text-charcoal/70 space-y-1">
+                        <div>📍 {{ university.location }}</div>
+                        <div>Accreditation: <strong class="text-espresso">{{ university.get_verification_status_display }}</strong></div>
+                        <div>Depts registered: {{ university.departments.count }}</div>
+                        <div>Expertise domains: {{ university.expertise_areas.count }}</div>
+                        <div>Contact: {{ university.contact_email }}</div>
+                    </div>
+                    <div class="pt-3 border-t border-espresso/10">
+                        <a href="{% url 'universities:detail' slug=university.slug %}" target="_blank" class="text-xs font-mono text-bronze hover:underline">
+                            Inspect Complete Institutional Profile ↗
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

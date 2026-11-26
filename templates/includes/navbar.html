@@ -1,0 +1,113 @@
+{% load static %}
+<header id="site-header" class="sticky top-0 z-50 bg-ivory/90 backdrop-blur-md border-b border-espresso/10 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        <div class="flex items-center justify-between h-20">
+            
+            <!-- Left: SocioSolve Wordmark / Identity -->
+            <div class="flex items-center gap-3">
+                <a href="{% url 'home' %}" class="group flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-sm bg-espresso flex items-center justify-center text-ivory font-serif font-bold text-lg tracking-wider transition-transform duration-300 group-hover:scale-105">
+                        S
+                    </span>
+                    <span class="font-serif text-2xl tracking-tight text-espresso font-normal">
+                        Socio<span class="italic text-bronze">Solve</span>
+                    </span>
+                </a>
+                <span class="hidden md:inline-block text-xs uppercase tracking-widest text-charcoal/50 border-l border-espresso/15 pl-3 ml-2 font-mono">
+                    Public Impact Exchange
+                </span>
+            </div>
+
+            <!-- Center Navigation Links -->
+            <nav class="hidden lg:flex items-center space-x-6 text-sm font-medium tracking-wide text-charcoal">
+                <a href="{% url 'home' %}" class="nav-link py-1 text-espresso hover:text-bronze transition-colors">Home</a>
+                <a href="{% url 'challenges:list' %}" class="nav-link py-1 hover:text-bronze transition-colors">Challenges</a>
+                <a href="{% url 'universities:directory' %}" class="nav-link py-1 hover:text-bronze transition-colors">Universities</a>
+                
+                {% if user.is_authenticated %}
+                    {% if user.role == 'UNIVERSITY_ADMIN' or user.role == 'FACULTY' %}
+                    <a href="{% url 'universities:dashboard' %}" class="nav-link py-1 text-espresso font-mono text-xs uppercase hover:text-bronze">Portal</a>
+                    <a href="{% url 'universities:challenge_discovery' %}" class="nav-link py-1 text-espresso font-mono text-xs uppercase hover:text-bronze">Matching</a>
+                    {% endif %}
+                    <a href="{% url 'challenges:my_challenges' %}" class="nav-link py-1 hover:text-bronze transition-colors">My Submissions</a>
+                    {% if user.is_staff or user.role == 'ADMIN' %}
+                    <a href="{% url 'challenges:admin_review_list' %}" class="nav-link py-1 text-bronze font-mono text-xs uppercase hover:underline">Review Queue</a>
+                    <a href="{% url 'universities:admin_adoption_queue' %}" class="nav-link py-1 text-bronze font-mono text-xs uppercase hover:underline">Adoptions</a>
+                    <a href="{% url 'universities:admin_verification_queue' %}" class="nav-link py-1 text-bronze font-mono text-xs uppercase hover:underline">Accreditation</a>
+                    {% endif %}
+                {% else %}
+                <a href="{% url 'home' %}#collaboration" class="nav-link py-1 hover:text-bronze transition-colors">How It Works</a>
+                <a href="{% url 'home' %}#partners" class="nav-link py-1 hover:text-bronze transition-colors">Partners</a>
+                {% endif %}
+            </nav>
+
+            <!-- Right Actions: Authenticated vs Anonymous -->
+            <div class="hidden sm:flex items-center space-x-4">
+                {% if user.is_authenticated %}
+                <a href="{% url 'challenges:submit' %}" class="px-3.5 py-1.5 bg-espresso text-ivory text-xs font-mono uppercase tracking-wider hover:bg-bronze transition-colors">
+                    + Submit Challenge
+                </a>
+                <a href="{% url 'accounts:profile' %}" class="text-sm font-medium text-charcoal hover:text-espresso flex items-center gap-2 transition-colors">
+                    <span class="w-6 h-6 rounded-full bg-stone flex items-center justify-center text-xs font-serif font-bold text-espresso">
+                        {{ user.full_name|slice:":1" }}
+                    </span>
+                    <span class="truncate max-w-[110px]">{{ user.full_name }}</span>
+                </a>
+                <a href="{% url 'accounts:logout' %}" class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-mono uppercase tracking-wider text-charcoal/70 hover:text-espresso border border-espresso/20 hover:border-espresso transition-colors">
+                    Logout
+                </a>
+                {% else %}
+                <a href="{% url 'challenges:submit' %}" class="text-xs font-mono uppercase tracking-wider text-espresso hover:text-bronze">
+                    Submit Challenge
+                </a>
+                <a href="{% url 'accounts:login' %}" class="text-sm font-medium text-charcoal hover:text-espresso transition-colors">
+                    Login
+                </a>
+                <a href="{% url 'accounts:register' %}" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium tracking-wide text-ivory bg-espresso hover:bg-bronze transition-colors duration-200 rounded-sm shadow-none">
+                    Join Platform
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Hamburger Button -->
+            <div class="flex lg:hidden">
+                <button id="mobile-menu-btn" type="button" class="p-2 text-espresso hover:text-bronze focus:outline-none" aria-label="Toggle Navigation">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path id="mobile-menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Drawer -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-espresso/10 py-5 space-y-3">
+            <a href="{% url 'home' %}#hero" class="block text-base font-medium text-espresso py-1">Home</a>
+            <a href="{% url 'challenges:list' %}" class="block text-base font-medium text-charcoal/80 hover:text-bronze py-1">Explore Challenges</a>
+            <a href="{% url 'universities:directory' %}" class="block text-base font-medium text-charcoal/80 hover:text-bronze py-1">Universities Directory</a>
+            
+            {% if user.is_authenticated %}
+                {% if user.role == 'UNIVERSITY_ADMIN' or user.role == 'FACULTY' %}
+                <a href="{% url 'universities:dashboard' %}" class="block text-base font-medium text-bronze py-1">University Portal</a>
+                <a href="{% url 'universities:challenge_discovery' %}" class="block text-base font-medium text-bronze py-1">Challenge Matching</a>
+                {% endif %}
+            <a href="{% url 'challenges:my_challenges' %}" class="block text-base font-medium text-charcoal/80 hover:text-bronze py-1">My Challenges</a>
+            <a href="{% url 'challenges:submit' %}" class="block text-base font-medium text-espresso py-1">+ Submit New Challenge</a>
+            {% if user.is_staff or user.role == 'ADMIN' %}
+            <a href="{% url 'challenges:admin_review_list' %}" class="block text-base font-medium text-charcoal/80 hover:text-bronze py-1">Review Queue</a>
+            <a href="{% url 'universities:admin_adoption_queue' %}" class="block text-base font-medium text-charcoal/80 hover:text-bronze py-1">Adoption Queue</a>
+            <a href="{% url 'universities:admin_verification_queue' %}" class="block text-base font-medium text-charcoal/80 hover:text-bronze py-1">Accreditation Queue</a>
+            {% endif %}
+            <div class="pt-3 border-t border-espresso/10 flex flex-col gap-2">
+                <a href="{% url 'accounts:profile' %}" class="text-center py-2 text-sm font-medium text-charcoal hover:text-espresso">My Profile ({{ user.full_name }})</a>
+                <a href="{% url 'accounts:logout' %}" class="text-center py-2 text-sm font-medium text-ivory bg-espresso hover:bg-bronze rounded-sm">Sign Out</a>
+            </div>
+            {% else %}
+            <div class="pt-3 border-t border-espresso/10 flex flex-col gap-2">
+                <a href="{% url 'challenges:submit' %}" class="text-center py-2 text-sm font-medium text-espresso border border-espresso">Submit a Challenge</a>
+                <a href="{% url 'accounts:login' %}" class="text-center py-2 text-sm font-medium text-charcoal hover:text-espresso">Login</a>
+                <a href="{% url 'accounts:register' %}" class="text-center py-2 text-sm font-medium text-ivory bg-espresso hover:bg-bronze rounded-sm">Join the Platform</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</header>

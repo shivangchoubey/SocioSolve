@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Academic Institutions Directory — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-16 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-10">
+
+        <!-- Header -->
+        <div class="space-y-3 border-b border-espresso/15 pb-8">
+            <div class="flex items-center gap-2">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Academic Consortium</span>
+                <span class="text-xs text-charcoal/40 font-mono">/</span>
+                <span class="text-xs uppercase tracking-widest text-charcoal/60 font-mono">Accredited Universities</span>
+            </div>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h1 class="font-serif text-3xl sm:text-4xl text-espresso tracking-tight">
+                        Institutional Directory.
+                    </h1>
+                    <p class="text-sm text-charcoal/70 font-sans max-w-2xl mt-1">
+                        Discover universities, research laboratories, and academic departments collaborating on grassroots societal solutions.
+                    </p>
+                </div>
+                {% if user.is_authenticated and user.role == 'UNIVERSITY_ADMIN' or user.role == 'FACULTY' %}
+                <a href="{% url 'universities:dashboard' %}" class="inline-flex items-center px-4 py-2.5 bg-espresso text-ivory text-xs font-mono uppercase tracking-wider hover:bg-bronze transition-colors self-start md:self-auto">
+                    University Portal →
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <form method="get" action="{% url 'universities:directory' %}" class="p-5 bg-ivory border border-espresso/15 shadow-sm space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-5">
+                    <input type="text" name="q" value="{{ query }}" placeholder="Search by institution name, acronym, or research focus..." class="w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-xs font-mono">
+                </div>
+                <div class="md:col-span-3">
+                    <input type="text" name="location" value="{{ selected_location }}" placeholder="Filter by City or State..." class="w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-xs font-mono">
+                </div>
+                <div class="md:col-span-2">
+                    <select name="status" class="w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-xs font-mono">
+                        <option value="">All Accreditation</option>
+                        <option value="VERIFIED" {% if selected_status == 'VERIFIED' %}selected{% endif %}>Verified Only</option>
+                        <option value="PENDING" {% if selected_status == 'PENDING' %}selected{% endif %}>Pending Review</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2 flex gap-2">
+                    <button type="submit" class="w-full py-2.5 bg-bronze text-ivory text-xs font-mono uppercase tracking-wider hover:bg-espresso transition-colors font-medium">
+                        Search
+                    </button>
+                    {% if query or selected_location or selected_status %}
+                    <a href="{% url 'universities:directory' %}" class="px-3 py-2.5 bg-stone/40 hover:bg-stone/60 text-espresso text-xs font-mono flex items-center justify-center transition-colors">
+                        ✕
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+
+        <!-- Directory Grid -->
+        {% if universities %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for uni in universities %}
+            <article class="bg-ivory border border-espresso/15 p-6 sm:p-7 flex flex-col justify-between hover:border-bronze transition-colors shadow-sm">
+                
+                <div class="space-y-4">
+                    <!-- Top badge and acronym -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono font-bold px-2 py-0.5 bg-espresso text-ivory">
+                            {{ uni.code|default:"UNIV" }}
+                        </span>
+                        {% if uni.verification_status == 'VERIFIED' %}
+                        <span class="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 bg-green-100 text-green-900 border border-green-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-700"></span> Verified Institution
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Pending Accreditation
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Title -->
+                    <div>
+                        <h2 class="font-serif text-xl text-espresso leading-snug">
+                            <a href="{% url 'universities:detail' slug=uni.slug %}" class="hover:text-bronze transition-colors">
+                                {{ uni.name }}
+                            </a>
+                        </h2>
+                        <span class="text-xs font-mono text-charcoal/60 block mt-1">
+                            📍 {{ uni.location }}
+                        </span>
+                    </div>
+
+                    <!-- Description excerpt -->
+                    <p class="text-xs text-charcoal/80 font-sans leading-relaxed line-clamp-3">
+                        {{ uni.description|default:"Institutional engineering and scientific research laboratory center." }}
+                    </p>
+                </div>
+
+                <!-- Footer counts and link -->
+                <div class="pt-5 mt-6 border-t border-espresso/10 flex items-center justify-between">
+                    <div class="flex gap-4 text-xs font-mono text-charcoal/60">
+                        <span><strong>{{ uni.dept_count }}</strong> Depts</span>
+                        <span><strong>{{ uni.exp_count }}</strong> Expertise</span>
+                    </div>
+                    <a href="{% url 'universities:detail' slug=uni.slug %}" class="text-xs font-mono text-bronze uppercase tracking-wider hover:text-espresso font-medium transition-colors">
+                        View Profile →
+                    </a>
+                </div>
+
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="flex justify-center gap-2 pt-6">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}" class="px-4 py-2 bg-ivory border border-espresso/20 text-xs font-mono text-espresso hover:bg-stone/30">
+                ← Previous
+            </a>
+            {% endif %}
+            <span class="px-4 py-2 bg-ivory border border-espresso/20 text-xs font-mono text-charcoal/60">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}" class="px-4 py-2 bg-ivory border border-espresso/20 text-xs font-mono text-espresso hover:bg-stone/30">
+                Next →
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="p-12 text-center bg-ivory border border-espresso/15 space-y-4">
+            <span class="text-3xl">🏛️</span>
+            <h3 class="font-serif text-2xl text-espresso">No Institutions Found</h3>
+            <p class="text-xs text-charcoal/60 font-mono max-w-md mx-auto">
+                No registered universities match your search criteria. Try removing filters or searching for general keywords.
+            </p>
+            <a href="{% url 'universities:directory' %}" class="inline-block px-4 py-2 bg-espresso text-ivory text-xs font-mono uppercase tracking-wider hover:bg-bronze transition-colors">
+                Clear Filters
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

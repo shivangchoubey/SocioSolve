@@ -1,0 +1,72 @@
+{% load static %}
+<footer class="bg-espresso text-ivory/80 pt-20 pb-12 border-t border-espresso/20">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 pb-16 border-b border-ivory/10">
+            
+            <!-- Col 1: Identity & Mission -->
+            <div class="lg:col-span-2 space-y-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-sm bg-stone text-espresso flex items-center justify-center font-serif font-bold text-lg">
+                        S
+                    </span>
+                    <span class="font-serif text-2xl tracking-tight text-ivory font-normal">
+                        Socio<span class="italic text-bronze">Solve</span>
+                    </span>
+                </div>
+                <p class="text-ivory/70 text-sm leading-relaxed max-w-sm">
+                    A unified national platform bridging grassroots communities, higher education institutions, and enterprise R&D to diagnose, adopt, and resolve critical societal challenges.
+                </p>
+                <div class="text-xs text-ivory/40 font-mono tracking-wider">
+                    NATIONAL INNOVATION & COLLABORATION INITIATIVE
+                </div>
+            </div>
+
+            <!-- Col 2: Explore -->
+            <div class="space-y-4">
+                <h4 class="font-serif text-ivory text-base tracking-wide uppercase text-xs font-semibold">Platform</h4>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="#challenges" class="hover:text-bronze transition-colors">Explore Challenges</a></li>
+                    <li><a href="#solutions" class="hover:text-bronze transition-colors">Featured Solutions</a></li>
+                    <li><a href="#collaboration" class="hover:text-bronze transition-colors">How Collaboration Works</a></li>
+                    <li><a href="#impact" class="hover:text-bronze transition-colors">Impact Metrics</a></li>
+                    <li><a href="#purpose" class="hover:text-bronze transition-colors">Our Purpose</a></li>
+                </ul>
+            </div>
+
+            <!-- Col 3: Stakeholders -->
+            <div class="space-y-4">
+                <h4 class="font-serif text-ivory text-base tracking-wide uppercase text-xs font-semibold">Stakeholders</h4>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="{% url 'universities:directory' %}" class="hover:text-bronze transition-colors">University Network</a></li>
+                    <li><a href="{% url 'home' %}#partners" class="hover:text-bronze transition-colors">Industry Partners</a></li>
+                    <li><a href="{% url 'challenges:submit' %}" class="hover:text-bronze transition-colors">Grassroots & NGOs</a></li>
+                    <li><a href="{% url 'challenges:list' %}" class="hover:text-bronze transition-colors">Student Innovators</a></li>
+                    <li><a href="{% url 'universities:directory' %}" class="hover:text-bronze transition-colors">Faculty Mentors</a></li>
+                </ul>
+            </div>
+
+            <!-- Col 4: Participation & Access -->
+            <div class="space-y-4">
+                <h4 class="font-serif text-ivory text-base tracking-wide uppercase text-xs font-semibold">Access</h4>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="{% url 'accounts:register' %}" class="hover:text-bronze transition-colors">Join the Platform</a></li>
+                    <li><a href="{% url 'accounts:login' %}" class="hover:text-bronze transition-colors">Account Login</a></li>
+                    <li><a href="{% url 'challenges:submit' %}" class="hover:text-bronze transition-colors">Submit a Challenge</a></li>
+                    <li><a href="mailto:contact@sociosolve.org" class="hover:text-bronze transition-colors">Institutional Inquiries</a></li>
+                    <li><a href="mailto:support@sociosolve.org" class="hover:text-bronze transition-colors">Contact Support</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- Bottom bar: Legal & Copyright -->
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-ivory/50 gap-4">
+            <p>© 2026 SocioSolve Platform. Open institutional collaboration. All rights reserved.</p>
+            <div class="flex items-center space-x-6">
+                <span>Privacy & Data Ethics</span>
+                <span>Terms of Collaboration</span>
+                <span>Open Research Protocol</span>
+            </div>
+        </div>
+    </div>
+</footer>

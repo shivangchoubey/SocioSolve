@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Department — {{ department.name }} — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-16 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-xl mx-auto px-6 sm:px-8">
+        
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-10 shadow-sm space-y-6">
+            
+            <div class="space-y-1 border-b border-espresso/15 pb-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-bronze block">Department Management</span>
+                <h1 class="font-serif text-2xl text-espresso">
+                    Edit Department.
+                </h1>
+                <p class="text-xs text-charcoal/60 font-mono">
+                    {{ university.name }}
+                </p>
+            </div>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Department Name *</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Head of Department / Dean</label>
+                    {{ form.head_of_department }}
+                    {% if form.head_of_department.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.head_of_department.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Departmental Contact Email</label>
+                    {{ form.contact_email }}
+                    {% if form.contact_email.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.contact_email.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="pt-4 border-t border-espresso/15 flex items-center justify-between">
+                    <a href="{% url 'universities:departments' %}" class="text-xs font-mono uppercase text-charcoal/60 hover:text-espresso">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-5 py-2.5 bg-espresso hover:bg-bronze text-ivory text-xs font-mono uppercase tracking-wider transition-colors font-medium">
+                        Update Department
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

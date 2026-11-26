@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Platform Dashboard — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-20 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <!-- Dashboard Header -->
+        <div class="bg-espresso text-ivory p-8 sm:p-10 mb-8 border border-espresso flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-sm">
+            <div class="space-y-2">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Unified Innovation Workspace</span>
+                <h1 class="font-serif text-3xl sm:text-4xl text-ivory font-normal">
+                    Welcome back, {{ user.full_name }}.
+                </h1>
+                <div class="flex items-center gap-3 text-xs font-mono text-ivory/70">
+                    <span class="px-2.5 py-0.5 bg-bronze/30 text-bronze border border-bronze/40 uppercase">
+                        {{ user.get_role_display }}
+                    </span>
+                    {% if user.organization_name %}
+                    <span>&middot;</span>
+                    <span>{{ user.organization_name }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+                <a href="{% url 'challenges:submit' %}" class="px-4 py-2.5 bg-bronze text-ivory hover:bg-ivory hover:text-espresso uppercase tracking-wider transition-colors font-medium">
+                    + Submit Challenge
+                </a>
+                <a href="{% url 'accounts:profile' %}" class="px-4 py-2.5 bg-ivory/10 hover:bg-ivory/20 text-ivory border border-ivory/20 uppercase tracking-wider transition-colors">
+                    Edit Profile
+                </a>
+            </div>
+        </div>
+
+        <!-- Database-Driven Challenge Statistics Grid -->
+        <div class="mb-10 space-y-3">
+            <div class="text-xs font-mono uppercase tracking-wider text-charcoal/60">
+                Live Database Metrics &middot; Societal Problem Pipeline
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                
+                <div class="p-4 bg-ivory border border-espresso/15">
+                    <span class="block text-2xl font-serif text-espresso">{{ challenge_stats.total }}</span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Total</span>
+                </div>
+
+                <div class="p-4 bg-ivory border border-espresso/15">
+                    <span class="block text-2xl font-serif text-bronze">{{ challenge_stats.pending }}</span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Pending</span>
+                </div>
+
+                <div class="p-4 bg-ivory border border-espresso/15">
+                    <span class="block text-2xl font-serif text-green-800">{{ challenge_stats.approved }}</span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Approved</span>
+                </div>
+
+                <div class="p-4 bg-ivory border border-espresso/15">
+                    <span class="block text-2xl font-serif text-espresso">{{ challenge_stats.open_for_collab }}</span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Collaboration</span>
+                </div>
+
+                <div class="p-4 bg-ivory border border-espresso/15">
+                    <span class="block text-2xl font-serif text-blue-800">{{ challenge_stats.in_progress }}</span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">In Progress</span>
+                </div>
+
+                <div class="p-4 bg-ivory border border-espresso/15">
+                    <span class="block text-2xl font-serif text-emerald-700">{{ challenge_stats.completed }}</span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Completed</span>
+                </div>
+
+                <div class="p-4 bg-ivory border border-espresso/15 col-span-2 sm:col-span-1">
+                    <span class="block text-2xl font-serif text-red-800">{{ challenge_stats.rejected }}</span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-charcoal/60 mt-1 block">Rejected</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Two Column Activity Feed -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left: Your Submissions (7 Cols) -->
+            <div class="lg:col-span-7 bg-ivory border border-espresso/15 p-6 sm:p-8 space-y-6">
+                <div class="flex items-center justify-between border-b border-espresso/10 pb-4">
+                    <div>
+                        <h2 class="font-serif text-2xl text-espresso">Your Recent Submissions</h2>
+                        <span class="text-xs font-mono text-charcoal/60">Challenges you authored</span>
+                    </div>
+                    <a href="{% url 'challenges:my_challenges' %}" class="text-xs font-mono text-bronze hover:underline">
+                        View All ({{ user_submissions.count }}) →
+                    </a>
+                </div>
+
+                {% if user_submissions %}
+                <div class="space-y-4">
+                    {% for ch in user_submissions %}
+                    <div class="p-4 bg-stone/15 border border-espresso/10 flex items-start justify-between gap-4 hover:border-bronze transition-colors">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-charcoal/50">{{ ch.category.name }} &middot; {{ ch.location }}</span>
+                            <h4 class="font-serif text-base text-espresso">
+                                <a href="{% url 'challenges:detail' slug=ch.slug %}" class="hover:text-bronze">
+                                    {{ ch.title }}
+                                </a>
+                            </h4>
+                            <span class="text-xs text-charcoal/60 font-mono">{{ ch.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        <span class="px-2 py-0.5 text-[10px] font-mono uppercase shrink-0 {% if ch.status == 'APPROVED' or ch.status == 'OPEN_FOR_COLLABORATION' %}bg-green-100 text-green-900{% elif ch.status == 'REJECTED' %}bg-red-100 text-red-900{% else %}bg-stone/40 text-espresso{% endif %}">
+                            {{ ch.get_status_display }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="p-8 bg-stone/15 text-center space-y-3">
+                    <p class="text-xs text-charcoal/70">You have not submitted any societal challenges yet.</p>
+                    <a href="{% url 'challenges:submit' %}" class="inline-block px-4 py-2 bg-espresso text-ivory text-xs font-mono uppercase hover:bg-bronze">
+                        Report a Problem →
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right: Recently Verified & Live Submissions (5 Cols) -->
+            <div class="lg:col-span-5 bg-ivory border border-espresso/15 p-6 sm:p-8 space-y-6">
+                <div class="flex items-center justify-between border-b border-espresso/10 pb-4">
+                    <div>
+                        <h2 class="font-serif text-2xl text-espresso">Platform Feed</h2>
+                        <span class="text-xs font-mono text-charcoal/60">Recently approved challenges</span>
+                    </div>
+                    <a href="{% url 'challenges:list' %}" class="text-xs font-mono text-bronze hover:underline">
+                        Explore All →
+                    </a>
+                </div>
+
+                {% if recent_approved %}
+                <div class="space-y-4">
+                    {% for ch in recent_approved %}
+                    <div class="p-4 bg-stone/15 border border-espresso/10 space-y-1 hover:border-bronze transition-colors">
+                        <div class="flex items-center justify-between text-[10px] font-mono">
+                            <span class="text-bronze uppercase">{{ ch.category.name }}</span>
+                            <span class="text-charcoal/50">{{ ch.location }}</span>
+                        </div>
+                        <h4 class="font-serif text-sm text-espresso font-medium leading-snug">
+                            <a href="{% url 'challenges:detail' slug=ch.slug %}" class="hover:text-bronze">
+                                {{ ch.title }}
+                            </a>
+                        </h4>
+                        <div class="text-[11px] text-charcoal/60 font-sans line-clamp-2 pt-1">
+                            {{ ch.description }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs font-mono text-charcoal/50 p-6 text-center">
+                    No approved challenges published yet.
+                </p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

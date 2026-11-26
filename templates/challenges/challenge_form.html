@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Submit a Societal Challenge — SocioSolve{% endblock %}
+
+{% block content %}
+<section class="py-12 lg:py-20 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-3xl mx-auto px-6 sm:px-8">
+        
+        <div class="bg-ivory border border-espresso/20 p-8 sm:p-12 shadow-sm space-y-8">
+            
+            <!-- Header -->
+            <div class="space-y-2 border-b border-espresso/15 pb-6">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Grassroots Submission</span>
+                <h1 class="font-serif text-3xl sm:text-4xl text-espresso tracking-tight">
+                    Submit a Societal Challenge.
+                </h1>
+                <p class="text-xs sm:text-sm text-charcoal/70 font-sans">
+                    Document a real problem affecting your community in agriculture, water, health, or infrastructure. Once verified by administrators, it will be made available for university laboratory adoption.
+                </p>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                <div class="p-3 text-xs font-mono {% if message.tags == 'error' %}bg-red-100 text-red-900 border border-red-300{% elif message.tags == 'success' %}bg-green-100 text-green-900 border border-green-300{% else %}bg-stone/40 text-espresso border border-espresso/20{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Form -->
+            <form method="post" enctype="multipart/form-data" action="{% url 'challenges:submit' %}" class="space-y-6">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="p-3 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <!-- Title -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Challenge Headline *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.title.errors.0 }}</p>{% endif %}
+                </div>
+
+                <!-- Category & Priority -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Category *</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.category.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Priority Level *</label>
+                        {{ form.priority }}
+                        {% if form.priority.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.priority.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Geographic Location (Village/City, District, State) *</label>
+                    {{ form.location }}
+                    {% if form.location.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.location.errors.0 }}</p>{% endif %}
+                </div>
+
+                <!-- Problem Description -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Detailed Problem Context *</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.description.errors.0 }}</p>{% endif %}
+                    <span class="block text-[11px] text-charcoal/50 font-mono">Explain who is impacted, severity, seasonal conditions, and why previous attempts failed.</span>
+                </div>
+
+                <!-- Expected Solution -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Desired Practical Solution / Expected Outcome</label>
+                    {{ form.expected_solution }}
+                    {% if form.expected_solution.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.expected_solution.errors.0 }}</p>{% endif %}
+                </div>
+
+                <!-- Required Skills -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Required Technical Competencies</label>
+                    {{ form.required_skills }}
+                    {% if form.required_skills.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.required_skills.errors.0 }}</p>{% endif %}
+                    <span class="block text-[11px] text-charcoal/50 font-mono">e.g. Agronomy, Solar PV, Embedded Systems, Water Chemistry</span>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="p-4 bg-stone/20 border border-espresso/15 space-y-2">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Documentary Photograph (Optional)</label>
+                    {{ form.image }}
+                    {% if form.image.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.image.errors.0 }}</p>{% endif %}
+                    <span class="block text-[11px] text-charcoal/60 font-mono">Authentic photograph of the field problem (Max 5MB; JPG, PNG, WebP).</span>
+                </div>
+
+                <!-- Document Attachment Upload -->
+                <div class="p-4 bg-stone/20 border border-espresso/15 space-y-3">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Supporting Document / Laboratory Data (Optional)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            {{ form.attachment }}
+                            {% if form.attachment.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.attachment.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            {{ form.attachment_title }}
+                        </div>
+                    </div>
+                    <span class="block text-[11px] text-charcoal/60 font-mono">Technical survey, site reports, or water quality tests (Max 10MB; PDF, DOCX, CSV).</span>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-4 border-t border-espresso/10 flex items-center justify-between">
+                    <a href="{% url 'challenges:my_challenges' %}" class="text-xs font-mono text-charcoal/60 hover:text-espresso">
+                        Cancel & Return
+                    </a>
+                    <button type="submit" class="px-8 py-3.5 bg-espresso text-ivory text-xs font-medium uppercase tracking-wider hover:bg-bronze transition-colors">
+                        Submit Challenge for Review →
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

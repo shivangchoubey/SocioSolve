@@ -1,0 +1,745 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- =========================================================================
+     5.2 HERO SECTION — FULL-WIDTH EDITORIAL DOCUMENTARY HERO (75-90% VH)
+     ========================================================================= -->
+<section id="hero" class="relative w-full min-h-[85vh] lg:min-h-[90vh] flex flex-col justify-between bg-espresso text-ivory overflow-hidden pt-6 pb-12 lg:pb-16 border-b border-stone/20">
+    
+    <!-- Top Editorial Header & Meta Label -->
+    <div class="max-w-7xl mx-auto w-full px-6 sm:px-8 lg:px-12 pt-4 pb-6 flex items-center justify-between border-b border-ivory/15 text-xs font-mono uppercase tracking-widest text-ivory/70">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-bronze animate-pulse"></span>
+            <span>National Collaborative Innovation Exchange</span>
+        </div>
+        <div class="hidden sm:block text-ivory/50">
+            Vol. IV — Community, Academia & Industry
+        </div>
+    </div>
+
+    <!-- Main Hero Composition: Editorial Split Layout -->
+    <div class="max-w-7xl mx-auto w-full px-6 sm:px-8 lg:px-12 py-8 lg:py-12 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        
+        <!-- Left: Expressive Editorial Typography & Actions (7 Cols) -->
+        <div class="lg:col-span-7 space-y-6 lg:space-y-8 z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-stone/15 text-stone text-xs font-medium uppercase tracking-wider rounded-none border-l-2 border-bronze">
+                Grassroots Problems &middot; Institutional Solutions
+            </div>
+
+            <h1 id="hero-headline" class="font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal leading-[1.08] text-ivory tracking-tight text-balance">
+                Collective thinking.<br>
+                <span class="italic font-normal text-bronze">Meaningful change.</span>
+            </h1>
+
+            <p id="hero-subtext" class="text-lg sm:text-xl text-ivory/80 leading-relaxed font-sans max-w-xl text-balance">
+                Connecting communities, universities and industries to turn societal challenges into practical solutions.
+            </p>
+
+            <div id="hero-cta" class="flex flex-col sm:flex-row items-start sm:items-center gap-5 pt-3">
+                <a href="#challenges" class="px-6 py-3.5 bg-bronze text-ivory text-sm font-medium tracking-wide rounded-none hover:bg-ivory hover:text-espresso transition-all duration-300 shadow-none border border-bronze flex items-center gap-2 group">
+                    <span>Explore Challenges</span>
+                    <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                    </svg>
+                </a>
+                
+                <a href="{% url 'challenges:submit' %}" class="text-sm font-medium text-ivory/90 hover:text-bronze transition-colors flex items-center gap-1.5 py-2 group">
+                    <span>Submit a Challenge</span>
+                    <span class="text-bronze font-serif text-base group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">↗</span>
+                </a>
+            </div>
+
+            <!-- Contextual Footnote -->
+            <div class="pt-6 border-t border-ivory/10 grid grid-cols-3 gap-4 text-xs text-ivory/60 font-sans">
+                <div>
+                    <span class="block text-ivory font-serif text-base">Verified</span>
+                    <span>Grassroots Problems</span>
+                </div>
+                <div>
+                    <span class="block text-ivory font-serif text-base">Multi-Discipline</span>
+                    <span>University Labs</span>
+                </div>
+                <div>
+                    <span class="block text-ivory font-serif text-base">Real Impact</span>
+                    <span>Prototyped & Deployed</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Full Documentary Photograph Container (5 Cols) -->
+        <div class="lg:col-span-5 relative h-full flex items-center">
+            <div id="hero-image-wrap" class="relative w-full aspect-[4/5] lg:aspect-[3/4] overflow-hidden border border-ivory/15 bg-espresso/60 shadow-2xl">
+                <img id="hero-image" 
+                     src="{% static 'images/hero/hero-main.jpg' %}" 
+                     alt="Indian agricultural farmers and field researchers collaborating on community irrigation" 
+                     class="w-full h-full object-cover object-center filter saturate-[0.9] contrast-[1.05] transition-transform duration-1000 scale-100 hover:scale-105">
+                
+                <!-- Editorial Image Caption Overlay -->
+                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-espresso via-espresso/80 to-transparent p-6 text-ivory">
+                    <p class="font-serif text-sm italic text-ivory/90">
+                        "When local knowledge meets scientific rigour, sustainable solutions emerge."
+                    </p>
+                    <span class="block text-[11px] font-mono tracking-wider text-bronze uppercase mt-1">
+                        Field Documentation &middot; Maharashtra Agritech Pilot
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     5.3 SECTION 1 — OUR PURPOSE: THE INSTITUTIONAL DISCONNECT
+     ========================================================================= -->
+<section id="purpose" class="py-24 lg:py-32 bg-espresso text-ivory border-b border-ivory/10 relative">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            
+            <!-- Left: Purpose Photograph with Border Frame -->
+            <div class="lg:col-span-5 order-2 lg:order-1">
+                <div class="relative p-2 border border-ivory/15 bg-espresso/40">
+                    <div class="relative aspect-[4/3] overflow-hidden">
+                        <img src="{% static 'images/impact/purpose-field.jpg' %}" 
+                             alt="Hands working on community soil and engineering solutions" 
+                             class="w-full h-full object-cover filter contrast-[1.05]">
+                    </div>
+                    <div class="p-4 bg-espresso text-xs font-mono text-ivory/60 border-t border-ivory/10 flex justify-between items-center">
+                        <span>ARCHIVE NOTE &middot; SYSTEMIC GAP</span>
+                        <span class="text-bronze">01 &mdash; DISCONNECT</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Bold Editorial Statement -->
+            <div class="lg:col-span-7 order-1 lg:order-2 space-y-6">
+                <div class="text-xs uppercase tracking-widest text-bronze font-mono">
+                    The SocioSolve Mission
+                </div>
+
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl leading-tight text-ivory tracking-tight text-balance">
+                    Every meaningful solution begins with understanding the problem.
+                </h2>
+
+                <div class="space-y-4 text-base sm:text-lg text-ivory/80 leading-relaxed font-sans font-light">
+                    <p>
+                        Across regions, communities face pressing crises in groundwater depletion, farm productivity, primary healthcare access, and waste management. Yet, the people living these challenges rarely have direct access to university research laboratories or industrial engineering capabilities.
+                    </p>
+                    <p>
+                        Universities possess brilliant engineering faculties and eager student innovators, but frequently direct their energy toward synthetic classroom exercises. Industries possess capital, tooling, and mentorship, yet lack grassroots visibility.
+                    </p>
+                    <p class="text-ivory font-medium border-l-2 border-bronze pl-4 text-balance">
+                        SocioSolve bridges this structural divide: transforming neglected grassroots pain points into accredited university capstones, research grants, and industry-sponsored deployments.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     5.4 SECTION 2 — DISCOVER SOCIETAL CHALLENGES (ASYMMETRIC GRID)
+     ========================================================================= -->
+<section id="challenges" class="py-24 lg:py-32 bg-ivory text-charcoal border-b border-stone/40">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-espresso/15 gap-6">
+            <div>
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono block mb-2">Curated Submissions</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-espresso tracking-tight">
+                    Problems worth solving.
+                </h2>
+            </div>
+            <p class="text-sm sm:text-base text-charcoal/70 max-w-md font-sans">
+                Real societal needs submitted by local communities, rural cooperatives, and field NGOs—awaiting university adoption and technical mentorship.
+            </p>
+        </div>
+
+        <!-- Filter Categories Bar -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-10 scrollbar-none text-xs font-medium">
+            {% for cat in categories %}
+            <button type="button"
+                    data-category="{{ cat }}"
+                    class="category-tab-btn px-4 py-2 rounded-none whitespace-nowrap transition-colors {% if forloop.first %}bg-espresso text-ivory border border-espresso active-tab{% else %}bg-stone/20 text-charcoal/80 hover:bg-stone/50 border border-stone/50{% endif %}">
+                {{ cat }}
+            </button>
+            {% endfor %}
+        </div>
+
+        <!-- Editorial Asymmetric Grid of Approved Challenges -->
+        <div id="challenges-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for challenge in challenges %}
+            <article data-challenge-category="{{ challenge.category }}" class="challenge-card group flex flex-col bg-ivory border border-espresso/15 overflow-hidden transition-all duration-300 hover:border-bronze hover:shadow-lg {% if challenge.size == 'large' %}md:col-span-2 lg:col-span-2{% endif %}">
+                
+                <!-- Challenge Photographic Header -->
+                <div class="relative overflow-hidden {% if challenge.size == 'large' %}h-72 sm:h-80{% else %}h-60{% endif %} bg-espresso/20">
+                    {% if challenge.image_url %}
+                    <img src="{{ challenge.image_url }}" 
+                         alt="{{ challenge.title }}" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    {% elif challenge.image and challenge.image.url %}
+                    <img src="{{ challenge.image.url }}" 
+                         alt="{{ challenge.title }}" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    {% elif challenge.image %}
+                    <img src="{% static challenge.image %}" 
+                         alt="{{ challenge.title }}" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    {% else %}
+                    <img src="{% static 'images/challenges/agriculture/irrigation-monitoring.jpg' %}" 
+                         alt="{{ challenge.title }}" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    {% endif %}
+                    
+                    <div class="absolute top-4 left-4 flex gap-2">
+                        <span class="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider bg-espresso text-ivory font-medium">
+                            {{ challenge.category }}
+                        </span>
+                        <span class="px-2 py-1 text-[11px] font-mono uppercase tracking-wider {% if challenge.priority == 'Critical' %}bg-red-800 text-white{% elif challenge.priority == 'High' %}bg-bronze text-white{% else %}bg-stone text-espresso{% endif %} font-medium">
+                            {{ challenge.priority }} Priority
+                        </span>
+                    </div>
+
+                    <div class="absolute bottom-3 right-3 px-2.5 py-1 bg-ivory/90 backdrop-blur-sm text-[11px] font-mono text-espresso border border-espresso/10">
+                        {{ challenge.location }}
+                    </div>
+                </div>
+
+                <!-- Challenge Content Body -->
+                <div class="p-6 sm:p-8 flex flex-col justify-between flex-grow space-y-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs font-mono text-charcoal/50">
+                            <span>REF #00{{ challenge.id }}</span>
+                            <span class="text-bronze font-medium">{{ challenge.status }}</span>
+                        </div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-espresso group-hover:text-bronze transition-colors leading-snug">
+                            <a href="{% url 'challenges:detail' challenge.slug|default:challenge.id %}" class="hover:text-bronze transition-colors">
+                                {{ challenge.title }}
+                            </a>
+                        </h3>
+                        <p class="text-sm text-charcoal/80 leading-relaxed font-sans line-clamp-3">
+                            {{ challenge.description }}
+                        </p>
+                    </div>
+
+                    <div class="pt-4 border-t border-espresso/10 flex items-center justify-between text-xs">
+                        <div class="text-charcoal/60 truncate max-w-[200px]">
+                            <span class="font-medium text-espresso">Partner:</span> {{ challenge.collaborators }}
+                        </div>
+                        <a href="{% url 'challenges:detail' challenge.slug|default:challenge.id %}" class="inline-flex items-center gap-1 font-serif text-espresso font-medium group-hover:text-bronze group-hover:translate-x-1 transition-all">
+                            <span>View Details</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </div>
+
+            </article>
+            {% endfor %}
+
+            <!-- Category Filter Zero State -->
+            <div id="no-challenges-notice" class="hidden md:col-span-2 lg:col-span-3 py-16 px-8 text-center bg-stone/20 border border-espresso/15 space-y-4">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono block">Curated Submissions</span>
+                <h4 class="font-serif text-2xl text-espresso">No active challenges listed under this category yet.</h4>
+                <p class="text-xs text-charcoal/70 max-w-md mx-auto">Be the first community leader, grassroots activist, or field researcher to submit a societal problem in this sector.</p>
+                <div class="pt-2">
+                    <a href="{% url 'challenges:submit' %}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-espresso text-ivory text-xs font-mono uppercase tracking-wider hover:bg-bronze transition-colors">
+                        <span>Submit a Challenge</span>
+                        <span>→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer link -->
+        <div class="mt-12 text-center pt-8 border-t border-espresso/10">
+            <a href="{% url 'challenges:list' %}" class="inline-flex items-center gap-2 px-8 py-3.5 bg-espresso text-ivory text-sm font-medium tracking-wide hover:bg-bronze transition-colors">
+                <span>View All Approved Challenges</span>
+                <span>↗</span>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     5.5 SECTION 3 — HOW COLLABORATION WORKS (THREE STAKEHOLDERS)
+     ========================================================================= -->
+<section id="collaboration" class="py-24 lg:py-32 bg-stone/20 text-charcoal border-b border-stone/40">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <div class="max-w-3xl mb-16 space-y-4">
+            <span class="text-xs uppercase tracking-widest text-bronze font-mono">Tripartite Framework</span>
+            <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-espresso tracking-tight text-balance">
+                Different perspectives. One shared purpose.
+            </h2>
+            <p class="text-base sm:text-lg text-charcoal/80 font-sans leading-relaxed">
+                SocioSolve orchestrates a structured, legally sound collaboration pathway connecting three vital societal stakeholders.
+            </p>
+        </div>
+
+        <!-- Three Stakeholder Columns with Documentary Imagery -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Stakeholder 1: Communities -->
+            <div class="stakeholder-card bg-ivory border border-espresso/15 flex flex-col justify-between overflow-hidden group">
+                <div class="aspect-[16/10] overflow-hidden bg-espresso/20 relative">
+                    <img src="{% static 'images/impact/community-voice.jpg' %}" 
+                         alt="Rural community members sharing challenges" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <span class="absolute top-4 left-4 px-2.5 py-1 bg-espresso text-ivory text-xs font-mono uppercase">
+                        Stakeholder 01
+                    </span>
+                </div>
+                <div class="p-8 space-y-4 flex-grow flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <h3 class="font-serif text-2xl text-espresso">
+                            Communities & NGOs
+                        </h3>
+                        <p class="text-sm text-charcoal/80 leading-relaxed font-sans">
+                            Identify and submit ground-level bottlenecks in agriculture, healthcare, and infrastructure. They define the contextual constraints and validate prototype feasibility in real field conditions.
+                        </p>
+                    </div>
+                    <ul class="pt-4 border-t border-espresso/10 text-xs font-mono space-y-2 text-charcoal/70">
+                        <li class="flex items-center gap-2">
+                            <span class="text-bronze">✓</span> Direct Problem Ownership
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bronze">✓</span> Community-Level Field Trials
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bronze">✓</span> Immediate Social Dividend
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stakeholder 2: Universities -->
+            <div class="stakeholder-card bg-ivory border border-espresso/15 flex flex-col justify-between overflow-hidden group">
+                <div class="aspect-[16/10] overflow-hidden bg-espresso/20 relative">
+                    <img src="{% static 'images/universities/research-lab.jpg' %}" 
+                         alt="University research students and faculty in laboratory" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <span class="absolute top-4 left-4 px-2.5 py-1 bg-espresso text-ivory text-xs font-mono uppercase">
+                        Stakeholder 02
+                    </span>
+                </div>
+                <div class="p-8 space-y-4 flex-grow flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <h3 class="font-serif text-2xl text-espresso">
+                            Universities & Students
+                        </h3>
+                        <p class="text-sm text-charcoal/80 leading-relaxed font-sans">
+                            Faculty mentors and student engineering squads adopt verified challenges as formal academic projects. They conduct literature reviews, CAD design, bench testing, and iterative prototyping.
+                        </p>
+                    </div>
+                    <ul class="pt-4 border-t border-espresso/10 text-xs font-mono space-y-2 text-charcoal/70">
+                        <li class="flex items-center gap-2">
+                            <span class="text-bronze">✓</span> Interdisciplinary Research
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bronze">✓</span> Accredited Capstone Work
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bronze">✓</span> Structured Faculty Mentorship
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stakeholder 3: Industries -->
+            <div class="stakeholder-card bg-ivory border border-espresso/15 flex flex-col justify-between overflow-hidden group">
+                <div class="aspect-[16/10] overflow-hidden bg-espresso/20 relative">
+                    <img src="{% static 'images/partnerships/industry-workshop.jpg' %}" 
+                         alt="Industry engineers and technical mentors reviewing blueprints" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <span class="absolute top-4 left-4 px-2.5 py-1 bg-espresso text-ivory text-xs font-mono uppercase">
+                        Stakeholder 03
+                    </span>
+                </div>
+                <div class="p-8 space-y-4 flex-grow flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <h3 class="font-serif text-2xl text-espresso">
+                            Industry & Mentors
+                        </h3>
+                        <p class="text-sm text-charcoal/80 leading-relaxed font-sans">
+                            Enterprises supply specialized equipment, engineering advice, design reviews, and seed grants. They bridge the gap between academic bench models and production-ready manufacturing.
+                        </p>
+                    </div>
+                    <ul class="pt-4 border-t border-espresso/10 text-xs font-mono space-y-2 text-charcoal/70">
+                        <li class="flex items-center gap-2">
+                            <span class="text-bronze">✓</span> CSR & R&D Seed Capital
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bronze">✓</span> Manufacturing & Tooling Access
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bronze">✓</span> Talent Recruitment Pipeline
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     5.6 SECTION 4 — IMPACT STATISTICS (DATABASE-DRIVEN GSAP COUNTERS)
+     ========================================================================= -->
+<section id="impact" class="py-20 lg:py-24 bg-espresso text-ivory border-b border-ivory/15">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <div class="text-xs uppercase tracking-widest text-bronze font-mono mb-8 text-center sm:text-left">
+            Platform Evidence & Growth Metrics
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 divide-y sm:divide-y-0 sm:divide-x divide-ivory/15">
+            
+            <!-- Metric 1 -->
+            <div class="pt-6 sm:pt-0 sm:px-6 first:pl-0 text-center sm:text-left space-y-2">
+                <div class="font-serif text-4xl sm:text-5xl lg:text-6xl text-ivory tracking-tight flex items-baseline justify-center sm:justify-start">
+                    <span class="stat-counter" data-target="{{ stats.challenges_submitted }}">{{ stats.challenges_submitted }}</span>
+                    <span class="text-bronze text-3xl sm:text-4xl">+</span>
+                </div>
+                <div class="text-sm font-medium text-ivory/90 uppercase tracking-wide">
+                    Challenges Submitted
+                </div>
+                <p class="text-xs text-ivory/60 font-sans">
+                    Crowdsourced across 18 states from verified agricultural and rural communities.
+                </p>
+            </div>
+
+            <!-- Metric 2 -->
+            <div class="pt-6 sm:pt-0 sm:px-6 text-center sm:text-left space-y-2">
+                <div class="font-serif text-4xl sm:text-5xl lg:text-6xl text-ivory tracking-tight flex items-baseline justify-center sm:justify-start">
+                    <span class="stat-counter" data-target="{{ stats.participating_universities }}">{{ stats.participating_universities }}</span>
+                </div>
+                <div class="text-sm font-medium text-ivory/90 uppercase tracking-wide">
+                    Universities Enrolled
+                </div>
+                <p class="text-xs text-ivory/60 font-sans">
+                    Higher education engineering, agricultural, and science departments actively adopting projects.
+                </p>
+            </div>
+
+            <!-- Metric 3 -->
+            <div class="pt-6 sm:pt-0 sm:px-6 text-center sm:text-left space-y-2">
+                <div class="font-serif text-4xl sm:text-5xl lg:text-6xl text-ivory tracking-tight flex items-baseline justify-center sm:justify-start">
+                    <span class="stat-counter" data-target="{{ stats.industry_partners }}">{{ stats.industry_partners }}</span>
+                </div>
+                <div class="text-sm font-medium text-ivory/90 uppercase tracking-wide">
+                    Industry Partners
+                </div>
+                <p class="text-xs text-ivory/60 font-sans">
+                    Manufacturing, biomedical, and renewable firms providing technical mentorship.
+                </p>
+            </div>
+
+            <!-- Metric 4 -->
+            <div class="pt-6 sm:pt-0 sm:px-6 last:pr-0 text-center sm:text-left space-y-2">
+                <div class="font-serif text-4xl sm:text-5xl lg:text-6xl text-ivory tracking-tight flex items-baseline justify-center sm:justify-start">
+                    <span class="stat-counter" data-target="{{ stats.completed_solutions }}">{{ stats.completed_solutions }}</span>
+                    <span class="text-bronze text-3xl sm:text-4xl">★</span>
+                </div>
+                <div class="text-sm font-medium text-ivory/90 uppercase tracking-wide">
+                    Deployed Solutions
+                </div>
+                <p class="text-xs text-ivory/60 font-sans">
+                    Tested, verified, and active in target communities with measurable impact.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     5.7 SECTION 5 — FEATURED SOLUTIONS: CASE STORIES
+     ========================================================================= -->
+<section id="solutions" class="py-24 lg:py-32 bg-ivory text-charcoal border-b border-stone/40">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <div class="max-w-2xl mb-16 space-y-3">
+            <span class="text-xs uppercase tracking-widest text-bronze font-mono">Case Studies of Impact</span>
+            <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-espresso tracking-tight">
+                From challenges to change.
+            </h2>
+            <p class="text-base text-charcoal/70 font-sans leading-relaxed">
+                Documented journeys of problem submission, university laboratory engineering, and sustained community deployment.
+            </p>
+        </div>
+
+        <!-- Case Studies List -->
+        <div class="space-y-16">
+            {% for solution in featured_solutions %}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center p-8 sm:p-12 bg-stone/15 border border-espresso/15">
+                
+                <!-- Left: Solution Image (5 Cols) -->
+                <div class="lg:col-span-5 relative overflow-hidden aspect-[4/3] bg-espresso/10 border border-espresso/10">
+                    <img src="{% static solution.image %}" 
+                         alt="{{ solution.title }}" 
+                         class="w-full h-full object-cover filter contrast-[1.04]">
+                    <div class="absolute top-3 left-3 px-2 py-1 bg-espresso text-ivory text-xs font-mono">
+                        {{ solution.category }}
+                    </div>
+                    <div class="absolute bottom-3 right-3 px-2.5 py-1 bg-ivory/90 text-[11px] font-mono text-espresso">
+                        Cohort {{ solution.year }}
+                    </div>
+                </div>
+
+                <!-- Right: Editorial Narrative (7 Cols) -->
+                <div class="lg:col-span-7 space-y-5">
+                    <h3 class="font-serif text-2xl sm:text-3xl text-espresso leading-snug">
+                        {{ solution.title }}
+                    </h3>
+
+                    <!-- Story Breakdown -->
+                    <div class="space-y-3 text-sm text-charcoal/85">
+                        <div class="border-l-2 border-red-800/60 pl-3.5 py-0.5">
+                            <strong class="font-mono text-xs uppercase text-red-900 block">The Original Challenge:</strong>
+                            <p class="mt-0.5">{{ solution.challenge }}</p>
+                        </div>
+
+                        <div class="border-l-2 border-bronze pl-3.5 py-0.5">
+                            <strong class="font-mono text-xs uppercase text-bronze block">The Collaborative Squad:</strong>
+                            <p class="mt-0.5 text-xs text-charcoal/70">{{ solution.collaboration }}</p>
+                        </div>
+
+                        <div class="border-l-2 border-espresso/60 pl-3.5 py-0.5">
+                            <strong class="font-mono text-xs uppercase text-espresso block">The Engineering Solution:</strong>
+                            <p class="mt-0.5">{{ solution.solution }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Measurable Outcome Highlight -->
+                    <div class="p-4 bg-stone/40 border border-espresso/10 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-bronze/20 text-bronze flex items-center justify-center font-bold text-sm shrink-0">
+                            ★
+                        </div>
+                        <div class="text-xs sm:text-sm font-medium text-espresso">
+                            <span class="font-bold">Verified Outcome:</span> {{ solution.outcome }}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     5.8 SECTION 6 — UNIVERSITY NETWORK
+     ========================================================================= -->
+<section id="universities" class="py-24 lg:py-32 bg-stone/20 text-charcoal border-b border-stone/40">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 pb-6 border-b border-espresso/15 gap-6">
+            <div class="max-w-2xl space-y-2">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Higher Education Consortium</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-espresso tracking-tight">
+                    University Innovation Network.
+                </h2>
+            </div>
+            <p class="text-sm text-charcoal/70 max-w-sm font-sans">
+                Accredited academic institutions deploying research student teams and faculty mentors to resolve real community problems.
+            </p>
+        </div>
+
+        <!-- University Editorial Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for uni in universities %}
+            <div class="bg-ivory border border-espresso/15 p-6 space-y-4 hover:border-bronze transition-colors flex flex-col justify-between">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono uppercase tracking-wider text-bronze">
+                            {{ uni.tag }}
+                        </span>
+                        <span class="text-xs font-mono text-charcoal/50">
+                            {{ uni.location }}
+                        </span>
+                    </div>
+                    <h3 class="font-serif text-xl text-espresso font-normal leading-snug">
+                        {{ uni.name }}
+                    </h3>
+                </div>
+
+                <div class="pt-4 border-t border-espresso/10 flex items-center justify-between text-xs text-charcoal/70">
+                    <span>Active Projects: <strong class="text-espresso font-mono">{{ uni.active_projects }}</strong></span>
+                    <a href="{% url 'challenges:list' %}" class="font-serif text-espresso hover:text-bronze font-medium">Adopt Challenge →</a>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Join University Callout Card -->
+            <div class="bg-espresso text-ivory p-6 flex flex-col justify-between border border-espresso">
+                <div class="space-y-2">
+                    <span class="text-xs font-mono uppercase tracking-wider text-bronze">Institutional Accreditation</span>
+                    <h3 class="font-serif text-xl text-ivory">Register Your University</h3>
+                    <p class="text-xs text-ivory/70 leading-relaxed">
+                        Incorporate verified societal challenges into capstone engineering courses and faculty research programs.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-ivory/15">
+                    <a href="{% url 'universities:dashboard' %}" class="inline-flex items-center gap-1.5 text-xs font-medium text-bronze hover:text-ivory uppercase tracking-wider font-mono">
+                        Institutional Portal ↗
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     5.9 SECTION 7 — INDUSTRY PARTNERSHIPS
+     ========================================================================= -->
+<section id="partners" class="py-24 lg:py-32 bg-ivory text-charcoal border-b border-stone/40">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            
+            <!-- Left Info (6 Cols) -->
+            <div class="lg:col-span-6 space-y-6">
+                <span class="text-xs uppercase tracking-widest text-bronze font-mono">Enterprise & R&D Sponsors</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-espresso tracking-tight">
+                    Industry expertise meets grassroots purpose.
+                </h2>
+                <p class="text-base text-charcoal/80 leading-relaxed font-sans">
+                    Leading enterprises partner with SocioSolve to direct technical mentorship, specialized manufacturing access, and CSR grants toward university-led community prototypes.
+                </p>
+
+                <!-- 4 Value Props -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                    <div class="p-4 bg-stone/20 border border-espresso/10 space-y-1">
+                        <h4 class="font-serif text-base text-espresso">Technical Mentorship</h4>
+                        <p class="text-xs text-charcoal/70">Connect veteran engineers directly with student squads during design reviews.</p>
+                    </div>
+                    <div class="p-4 bg-stone/20 border border-espresso/10 space-y-1">
+                        <h4 class="font-serif text-base text-espresso">Prototyping Grants</h4>
+                        <p class="text-xs text-charcoal/70">Deploy seed capital directly to accredited university laboratories.</p>
+                    </div>
+                    <div class="p-4 bg-stone/20 border border-espresso/10 space-y-1">
+                        <h4 class="font-serif text-base text-espresso">Tooling & Testing</h4>
+                        <p class="text-xs text-charcoal/70">Provide high-grade component access and certified calibration environments.</p>
+                    </div>
+                    <div class="p-4 bg-stone/20 border border-espresso/10 space-y-1">
+                        <h4 class="font-serif text-base text-espresso">CSR Alignment</h4>
+                        <p class="text-xs text-charcoal/70">Fully traceable, audited, and documented societal return on investment.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Partner Directory (6 Cols) -->
+            <div class="lg:col-span-6 space-y-4">
+                <div class="text-xs font-mono text-charcoal/50 uppercase tracking-wider mb-2">
+                    Verified Industry Contributors
+                </div>
+
+                <div class="space-y-3">
+                    {% for partner in industry_partners %}
+                    <div class="p-5 bg-stone/15 border border-espresso/15 flex items-center justify-between hover:bg-stone/30 transition-colors">
+                        <div class="space-y-1">
+                            <h4 class="font-serif text-lg text-espresso">{{ partner.name }}</h4>
+                            <p class="text-xs text-charcoal/70">{{ partner.type }}</p>
+                        </div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-1 bg-espresso/10 text-espresso">
+                            {{ partner.sector }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- =========================================================================
+     5.10 SECTION 8 — FINAL CALL TO ACTION
+     ========================================================================= -->
+<section id="join" class="py-24 lg:py-32 bg-espresso text-ivory border-b border-ivory/15 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 text-center relative z-10 space-y-8">
+        
+        <span class="inline-block text-xs uppercase tracking-widest text-bronze font-mono border-b border-bronze/40 pb-1">
+            National Collaborative Exchange
+        </span>
+
+        <h2 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-ivory tracking-tight max-w-3xl mx-auto text-balance">
+            Be part of the solution.
+        </h2>
+
+        <p class="text-base sm:text-xl text-ivory/80 font-sans max-w-2xl mx-auto leading-relaxed text-balance">
+            Whether you represent a rural cooperative with a critical challenge, an engineering faculty with skilled minds, or an enterprise with resources to share—there is a place for your contribution.
+        </p>
+
+        <!-- Tripartite Entry Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto pt-6 text-left">
+            
+            <a href="{% url 'challenges:submit' %}" class="group p-6 bg-ivory/5 border border-ivory/15 hover:border-bronze hover:bg-ivory/10 transition-all flex flex-col justify-between block cursor-pointer">
+                <div class="space-y-2">
+                    <span class="text-xs font-mono text-bronze">FOR COMMUNITIES & NGOS</span>
+                    <h3 class="font-serif text-xl text-ivory group-hover:text-bronze transition-colors">Submit a Challenge</h3>
+                    <p class="text-xs text-ivory/70 leading-relaxed">
+                        Report a pressing local challenge in agriculture, healthcare, or water for university review.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-ivory/10 mt-4">
+                    <span class="text-xs font-serif text-bronze group-hover:text-ivory group-hover:underline transition-colors inline-flex items-center gap-1">
+                        Submit Problem ↗
+                    </span>
+                </div>
+            </a>
+
+            <a href="{% url 'universities:directory' %}" class="group p-6 bg-ivory/5 border border-ivory/15 hover:border-bronze hover:bg-ivory/10 transition-all flex flex-col justify-between block cursor-pointer">
+                <div class="space-y-2">
+                    <span class="text-xs font-mono text-bronze">FOR ACADEMIA</span>
+                    <h3 class="font-serif text-xl text-ivory group-hover:text-bronze transition-colors">Adopt for Your Lab</h3>
+                    <p class="text-xs text-ivory/70 leading-relaxed">
+                        Integrate approved challenges into student capstone teams and faculty research.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-ivory/10 mt-4">
+                    <span class="text-xs font-serif text-bronze group-hover:text-ivory group-hover:underline transition-colors inline-flex items-center gap-1">
+                        Academic Onboarding ↗
+                    </span>
+                </div>
+            </a>
+
+            <a href="{% url 'accounts:register' %}" class="group p-6 bg-ivory/5 border border-ivory/15 hover:border-bronze hover:bg-ivory/10 transition-all flex flex-col justify-between block cursor-pointer">
+                <div class="space-y-2">
+                    <span class="text-xs font-mono text-bronze">FOR ENTERPRISE</span>
+                    <h3 class="font-serif text-xl text-ivory group-hover:text-bronze transition-colors">Sponsor & Mentor</h3>
+                    <p class="text-xs text-ivory/70 leading-relaxed">
+                        Contribute technical mentorship, hardware prototyping resources, or seed sponsorship.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-ivory/10 mt-4">
+                    <span class="text-xs font-serif text-bronze group-hover:text-ivory group-hover:underline transition-colors inline-flex items-center gap-1">
+                        Partner With Us ↗
+                    </span>
+                </div>
+            </a>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}
