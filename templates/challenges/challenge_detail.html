@@ -188,6 +188,33 @@
             <div class="lg:col-span-4 space-y-8">
                 
                 <!-- University Adoption Express Interest Box -->
+                {% if challenge.project %}
+                <div class="p-6 sm:p-8 bg-espresso text-ivory border border-espresso space-y-4 shadow-sm">
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-bronze block">
+                        Active Execution Workspace
+                    </span>
+                    <h3 class="font-serif text-2xl text-ivory">
+                        {{ challenge.project.get_status_display }}
+                    </h3>
+                    <div class="space-y-1 text-xs font-mono">
+                        <div class="flex justify-between text-ivory/80">
+                            <span>Adopted By:</span>
+                            <span class="text-ivory font-medium">{{ challenge.project.university.name }}</span>
+                        </div>
+                        <div class="flex justify-between text-ivory/80">
+                            <span>Completion:</span>
+                            <span class="text-bronze font-bold">{{ challenge.project.progress_percentage }}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-ivory/20 overflow-hidden mt-2">
+                            <div class="h-full bg-bronze" style="width: {{ challenge.project.progress_percentage }}%;"></div>
+                        </div>
+                    </div>
+                    <a href="{% url 'collaboration:project_detail' slug=challenge.project.slug %}" class="block text-center w-full py-3 bg-bronze text-ivory text-xs font-mono uppercase tracking-wider hover:bg-ivory hover:text-espresso transition-colors font-medium">
+                        Open Project Workspace →
+                    </a>
+                </div>
+                {% endif %}
+
                 <div class="p-6 sm:p-8 bg-espresso text-ivory border border-espresso space-y-5 shadow-sm">
                     <span class="text-[11px] font-mono uppercase tracking-widest text-bronze block">
                         University Adoption Protocol

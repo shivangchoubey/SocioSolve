@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Industry Portal — {{ profile.company_name }} — SocioSolve{% endblock %}
+{% block content %}
+<section class="py-10 lg:py-14 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-8">
+        <div class="p-6 sm:p-8 bg-espresso text-ivory flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-2">
+                <span class="text-xs font-mono uppercase tracking-widest text-bronze">Industry Partner Portal &middot; {{ profile.get_verification_status_display }}</span>
+                <h1 class="font-serif text-3xl text-ivory">{{ profile.company_name }}</h1>
+                <p class="text-xs text-ivory/70 font-mono">{{ profile.industry_sector }} &middot; {{ profile.location }}</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs font-mono">
+                <a href="{% url 'partnerships:request_create' %}" class="px-4 py-2.5 bg-bronze text-ivory hover:bg-ivory hover:text-espresso uppercase tracking-wider transition-colors">+ Propose Partnership</a>
+                <a href="{% url 'partnerships:profile_setup' %}" class="px-4 py-2.5 bg-ivory/10 text-ivory border border-ivory/20 hover:bg-ivory/20 uppercase tracking-wider transition-colors">Edit Profile</a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="p-6 bg-ivory border border-espresso/15 space-y-4">
+                <h2 class="font-serif text-2xl text-espresso border-b border-espresso/10 pb-3">Partnership Proposals</h2>
+                {% for req in partnership_requests %}
+                <div class="p-4 bg-stone/15 border border-espresso/10 space-y-2 text-xs">
+                    <div class="flex justify-between font-mono">
+                        <span class="text-bronze uppercase">{{ req.get_partnership_type_display }}</span>
+                        <span class="px-2 py-0.5 bg-ivory border border-espresso/20">{{ req.get_status_display }}</span>
+                    </div>
+                    <div class="font-serif text-base text-espresso">
+                        {% if req.project %}{{ req.project.title }}{% elif req.challenge %}{{ req.challenge.title }}{% endif %}
+                    </div>
+                    <p class="text-charcoal/75">{{ req.proposed_contribution }}</p>
+                </div>
+                {% empty %}
+                <p class="text-xs font-mono text-charcoal/50">No partnership proposals submitted yet.</p>
+                {% endfor %}
+            </div>
+
+            <div class="p-6 bg-ivory border border-espresso/15 space-y-4">
+                <h2 class="font-serif text-2xl text-espresso border-b border-espresso/10 pb-3">Active Sponsorships</h2>
+                {% for sp in sponsorships %}
+                <div class="p-4 bg-stone/15 border border-espresso/10 space-y-1 text-xs">
+                    <div class="font-serif text-base text-espresso">{{ sp.title }}</div>
+                    <div class="font-mono text-bronze">Project: {{ sp.project.title }}</div>
+                    <div class="font-mono text-charcoal/70">Status: {{ sp.get_status_display }}</div>
+                </div>
+                {% empty %}
+                <p class="text-xs font-mono text-charcoal/50">No active sponsorships yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

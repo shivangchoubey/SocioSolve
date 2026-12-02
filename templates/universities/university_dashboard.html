@@ -201,6 +201,19 @@
                             Reviewer Notes: {{ req.review_notes }}
                         </div>
                         {% endif %}
+                        {% if req.status == 'APPROVED' %}
+                        <div class="pt-1">
+                            {% if req.challenge.project %}
+                            <a href="{% url 'collaboration:project_detail' slug=req.challenge.project.slug %}" class="inline-block px-3 py-1.5 bg-espresso text-ivory text-[11px] font-mono uppercase tracking-wider hover:bg-bronze transition-colors">
+                                Open Project Workspace ({{ req.challenge.project.progress_percentage }}%) →
+                            </a>
+                            {% else %}
+                            <a href="{% url 'collaboration:launch_project' adoption_id=req.id %}" class="inline-block px-3 py-1.5 bg-bronze text-ivory text-[11px] font-mono uppercase tracking-wider hover:bg-espresso transition-colors">
+                                Launch Project Workspace →
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
                     </div>
                     {% endfor %}
                 </div>

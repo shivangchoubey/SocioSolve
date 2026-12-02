@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Propose Partnership — SocioSolve{% endblock %}
+{% block content %}
+<section class="py-12 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-2xl mx-auto px-6">
+        <div class="p-8 bg-ivory border border-espresso/15 space-y-6 shadow-sm">
+            <div class="border-b border-espresso/10 pb-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-bronze">Collaboration & CSR</span>
+                <h1 class="font-serif text-3xl text-espresso mt-1">Submit Partnership Proposal</h1>
+            </div>
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="p-3 bg-red-100 border border-red-300 text-red-900 text-xs font-mono">{{ form.non_field_errors }}</div>
+                {% endif %}
+                {% for field in form %}
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase text-espresso">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<p class="text-xs text-red-700 font-mono">{{ field.errors.0 }}</p>{% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="w-full py-3 bg-bronze text-ivory text-xs font-mono uppercase tracking-wider hover:bg-espresso transition-colors">Submit Partnership Proposal →</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

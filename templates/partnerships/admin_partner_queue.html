@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Admin Partner Queue — SocioSolve{% endblock %}
+{% block content %}
+<section class="py-10 bg-stone/20 text-charcoal min-h-[85vh]">
+    <div class="max-w-6xl mx-auto px-6 space-y-8">
+        <div class="border-b border-espresso/15 pb-4">
+            <span class="text-xs font-mono uppercase tracking-widest text-bronze">Platform Governance</span>
+            <h1 class="font-serif text-3xl text-espresso mt-1">Industry Verification & Partnership Queue</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="p-6 bg-ivory border border-espresso/15 space-y-4">
+                <h2 class="font-serif text-xl text-espresso">Pending Industry Profiles</h2>
+                {% for p in pending_profiles %}
+                <div class="p-4 bg-stone/15 border border-espresso/10 space-y-3 text-xs">
+                    <div class="font-serif text-base text-espresso">{{ p.company_name }}</div>
+                    <div class="font-mono text-charcoal/70">{{ p.industry_sector }} &middot; {{ p.location }}</div>
+                    <div class="flex gap-2">
+                        <form method="post" action="{% url 'partnerships:admin_verify_industry' pk=p.pk %}">
+                            {% csrf_token %}<input type="hidden" name="action" value="VERIFIED">
+                            <button type="submit" class="px-3 py-1.5 bg-green-800 text-white font-mono uppercase">Verify</button>
+                        </form>
+                        <form method="post" action="{% url 'partnerships:admin_verify_industry' pk=p.pk %}">
+                            {% csrf_token %}<input type="hidden" name="action" value="REJECTED">
+                            <button type="submit" class="px-3 py-1.5 bg-red-800 text-white font-mono uppercase">Reject</button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-xs font-mono text-charcoal/50">No pending industry profiles.</p>
+                {% endfor %}
+            </div>
+
+            <div class="p-6 bg-ivory border border-espresso/15 space-y-4">
+                <h2 class="font-serif text-xl text-espresso">Pending Partnership Requests</h2>
+                {% for req in pending_requests %}
+                <div class="p-4 bg-stone/15 border border-espresso/10 space-y-3 text-xs">
+                    <div class="font-serif text-base text-espresso">{{ req.industry.company_name }}</div>
+                    <div class="font-mono text-bronze">{{ req.get_partnership_type_display }}</div>
+                    <p class="text-charcoal/75">{{ req.proposed_contribution }}</p>
+                    <div class="flex gap-2">
+                        <form method="post" action="{% url 'partnerships:admin_review_request' pk=req.pk %}">
+                            {% csrf_token %}<input type="hidden" name="action" value="ACCEPTED">
+                            <button type="submit" class="px-3 py-1.5 bg-green-800 text-white font-mono uppercase">Accept</button>
+                        </form>
+                        <form method="post" action="{% url 'partnerships:admin_review_request' pk=req.pk %}">
+                            {% csrf_token %}<input type="hidden" name="action" value="REJECTED">
+                            <button type="submit" class="px-3 py-1.5 bg-red-800 text-white font-mono uppercase">Decline</button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-xs font-mono text-charcoal/50">No pending partnership requests.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

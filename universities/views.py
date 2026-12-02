@@ -151,6 +151,7 @@ def university_dashboard_view(request):
     recommended_challenges = find_matching_challenges(university, limit=5)
 
     recent_activity = adoption_requests.order_by('-created_at')[:6]
+    active_projects = university.projects.select_related('challenge', 'faculty_mentor').order_by('-created_at')
 
     context = {
         'university': university,
@@ -163,6 +164,7 @@ def university_dashboard_view(request):
         'pending_adoptions': pending_adoptions,
         'recommended_challenges': recommended_challenges,
         'recent_activity': recent_activity,
+        'active_projects': active_projects,
     }
     return render(request, 'universities/university_dashboard.html', context)
 
@@ -583,14 +585,13 @@ def admin_adoption_review_view(request, pk):
                 adoption.review_notes = notes
                 adoption.save(update_fields=['status', 'reviewed_by', 'review_notes', 'updated_at'])
 
-                # If accepted, update challenge status to OPEN_FOR_COLLABORATION if still in APPROVED
+                # If accepted, provision Collaboration Project Workspace and transition challenge to IN_PROGRESS
                 if action == ChallengeAdoptionRequest.Status.APPROVED:
-                    if adoption.challenge.status == Challenge.Status.APPROVED:
-                        adoption.challenge.status = Challenge.Status.OPEN_FOR_COLLABORATION
-                        adoption.challenge.save(update_fields=['status', 'updated_at'])
+                    from collaboration.services import provision_project_for_adoption
+                    project = provision_project_for_adoption(adoption)
                     messages.success(
                         request,
-                        f"Adoption request by '{adoption.university.name}' for '{adoption.challenge.title}' has been APPROVED."
+                        f"Adoption request by '{adoption.university.name}' for '{adoption.challenge.title}' has been APPROVED. Project workspace '{project.title}' is now In Progress."
                     )
                 else:
                     messages.warning(

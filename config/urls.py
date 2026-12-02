@@ -10,6 +10,8 @@ urlpatterns = [
     path('accounts/', include('accounts.urls', namespace='accounts')),
     path('challenges/', include('challenges.urls', namespace='challenges')),
     path('universities/', include('universities.urls', namespace='universities')),
+    path('projects/', include('collaboration.urls', namespace='collaboration')),
+    path('partnerships/', include('partnerships.urls', namespace='partnerships')),
     path('dashboard/', include('dashboard.urls', namespace='dashboard')),
 ]
 
