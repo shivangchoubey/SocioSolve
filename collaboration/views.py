@@ -13,7 +13,14 @@ from .forms import ProgressUpdateForm, ProjectStatusForm, MilestoneCreateForm, A
 from .services import provision_project_for_adoption
 from challenges.models import Challenge, ChallengeAdoptionRequest
 from accounts.models import CustomUser
-from accounts.permissions import can_access_project
+from accounts.permissions import can_access_project, get_user_university
+
+
+UNIVERSITY_SCOPED_ROLES = [
+    CustomUser.Role.UNIVERSITY_ADMIN,
+    CustomUser.Role.FACULTY,
+    CustomUser.Role.STUDENT,
+]
 
 
 def _can_manage_project(user, project):
@@ -32,8 +39,18 @@ def _can_manage_project(user, project):
 
 
 def project_list_view(request):
-    """Public directory of university-led R&D projects and completed solutions."""
+    """Directory of university-led R&D projects, scoped to the user's university for academic roles."""
     queryset = Project.objects.select_related('challenge', 'challenge__category', 'university', 'faculty_mentor').order_by('-created_at')
+
+    scoped_university = None
+    unassigned_academic_user = False
+    if request.user.is_authenticated and request.user.role in UNIVERSITY_SCOPED_ROLES:
+        scoped_university = get_user_university(request.user)
+        if scoped_university:
+            queryset = queryset.filter(university=scoped_university)
+        else:
+            queryset = queryset.none()
+            unassigned_academic_user = True
 
     query = request.GET.get('q', '').strip()
     if query:
@@ -58,6 +75,8 @@ def project_list_view(request):
         'selected_status': status_filter,
         'status_choices': Project.Status.choices,
         'total_projects': queryset.count(),
+        'scoped_university': scoped_university,
+        'unassigned_academic_user': unassigned_academic_user,
     }
     return render(request, 'collaboration/project_list.html', context)
 
@@ -68,6 +87,10 @@ def project_detail_view(request, slug):
         Project.objects.select_related('challenge', 'challenge__category', 'university', 'faculty_mentor'),
         slug=slug
     )
+    if request.user.is_authenticated and request.user.role in UNIVERSITY_SCOPED_ROLES:
+        user_uni = get_user_university(request.user)
+        if not user_uni or project.university_id != user_uni.id:
+            raise PermissionDenied("You can only view and participate in projects adopted by your own university.")
     team = getattr(project, 'team', None)
     memberships = team.memberships.select_related('user').order_by('-is_leader', 'joined_at') if team else []
     active_members = [m for m in memberships if m.status == TeamMembership.Status.ACTIVE]
@@ -286,8 +309,11 @@ def add_team_member_view(request, slug):
 @login_required
 @require_POST
 def request_join_team_view(request, slug):
-    """Allows a student or faculty member to request joining an active project squad."""
+    """Allows a student or faculty member from the same university to request joining an adopted project squad."""
     project = get_object_or_404(Project, slug=slug)
+    user_uni = get_user_university(request.user)
+    if request.user.role not in UNIVERSITY_SCOPED_ROLES or not user_uni or project.university_id != user_uni.id:
+        raise PermissionDenied("You can only request to join projects adopted by your own university.")
     team, _ = Team.objects.get_or_create(
         project=project,
         defaults={'name': f"{project.university.code or project.university.name} Squad"[:255]}

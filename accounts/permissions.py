@@ -3,6 +3,16 @@ SocioSolve Permission & Authorization Enforcement
 Provides object-level and role-level authorization helpers.
 """
 
+def get_user_university(user):
+    """Returns the UniversityProfile associated with a University Admin, Faculty, or Student."""
+    if not user.is_authenticated:
+        return None
+    if getattr(user, 'university_id', None):
+        return user.university
+    from universities.models import UniversityProfile
+    return UniversityProfile.objects.filter(user=user).first()
+
+
 def can_edit_challenge(user, challenge):
     """Only the submitter or a platform administrator can edit/delete a challenge."""
     if not user.is_authenticated:

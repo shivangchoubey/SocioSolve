@@ -162,3 +162,102 @@ class Stage5And6WorkflowTests(TestCase):
         self.assertEqual(industry_profile.verification_status, IndustryProfile.VerificationStatus.VERIFIED)
         self.assertEqual(req_obj.status, PartnershipRequest.Status.ACCEPTED)
         self.assertTrue(Sponsorship.objects.filter(industry=industry_profile, project=project).exists())
+
+    def test_university_project_isolation_and_login_university_selection(self):
+        """
+        Verify:
+        - Faculty and Student can select their university at login.
+        - University Admin, Faculty, and Student only see projects adopted by their own university.
+        - They cannot view or request to join another university's project (HTTP 403).
+        - They CAN request to join a project adopted by their own university.
+        """
+        # Create University A project
+        self.client.login(username='admin_s5@sociosolve.org', password='Password123#')
+        self.client.post(
+            reverse('universities:admin_adoption_review', kwargs={'pk': self.adoption.pk}),
+            {'action': 'APPROVED', 'review_notes': 'Approved Uni A.'}
+        )
+        project_a = Project.objects.get(challenge=self.challenge)
+
+        # Create University B + Project B
+        uni_b_admin = User.objects.create_user(
+            email='dean_b@otheruni.edu',
+            password='Password123#',
+            full_name='Dean B',
+            role=User.Role.UNIVERSITY_ADMIN
+        )
+        uni_b = UniversityProfile.objects.create(
+            user=uni_b_admin,
+            name='Other Institute of Technology',
+            code='OIT',
+            location='Nagpur',
+            description='Another university.',
+            contact_email='dean_b@otheruni.edu',
+            verification_status=UniversityProfile.VerificationStatus.VERIFIED
+        )
+        ch_b = Challenge.objects.create(
+            title='Urban Composting System',
+            description='Need decentralized organic waste composter.',
+            category=self.cat,
+            submitter=self.admin_user,
+            location='Nagpur',
+            status=Challenge.Status.IN_PROGRESS
+        )
+        from django.utils import timezone
+        project_b = Project.objects.create(
+            title=ch_b.title,
+            challenge=ch_b,
+            university=uni_b,
+            description='Composting project.',
+            start_date=timezone.now().date(),
+            status=Project.Status.ACTIVE
+        )
+
+        # 1. University A Admin only sees project_a on project_list, blocked from project_b
+        self.client.login(username='dean_s5@nit.edu', password='Password123#')
+        res_list = self.client.get(reverse('collaboration:project_list'))
+        self.assertContains(res_list, project_a.title)
+        self.assertNotContains(res_list, project_b.title)
+
+        res_other_detail = self.client.get(reverse('collaboration:project_detail', kwargs={'slug': project_b.slug}))
+        self.assertEqual(res_other_detail.status_code, 403)
+
+        # 2. Student logs in and selects University A on login form
+        self.client.logout()
+        res_login = self.client.post(reverse('accounts:login'), {
+            'email': 'student_s5@nit.edu',
+            'password': 'Password123#',
+            'university': self.university.id
+        })
+        self.assertEqual(res_login.status_code, 302)
+        self.student_user.refresh_from_db()
+        self.assertEqual(self.student_user.university, self.university)
+
+        # Student sees only project_a, blocked from joining project_b, can request to join project_a
+        res_s_list = self.client.get(reverse('collaboration:project_list'))
+        self.assertContains(res_s_list, project_a.title)
+        self.assertNotContains(res_s_list, project_b.title)
+
+        res_join_b = self.client.post(reverse('collaboration:request_join_team', kwargs={'slug': project_b.slug}))
+        self.assertEqual(res_join_b.status_code, 403)
+
+        res_join_a = self.client.post(reverse('collaboration:request_join_team', kwargs={'slug': project_a.slug}))
+        self.assertEqual(res_join_a.status_code, 302)
+        self.assertTrue(TeamMembership.objects.filter(team=project_a.team, user=self.student_user, status='PENDING').exists())
+
+        # 3. Faculty logs in and selects University B on login form -> only sees project_b
+        faculty_user = User.objects.create_user(
+            email='prof_b@otheruni.edu',
+            password='Password123#',
+            full_name='Prof B',
+            role=User.Role.FACULTY
+        )
+        self.client.logout()
+        self.client.post(reverse('accounts:login'), {
+            'email': 'prof_b@otheruni.edu',
+            'password': 'Password123#',
+            'university': uni_b.id
+        })
+        res_f_list = self.client.get(reverse('collaboration:project_list'))
+        self.assertContains(res_f_list, project_b.title)
+        self.assertNotContains(res_f_list, project_a.title)

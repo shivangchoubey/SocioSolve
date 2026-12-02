@@ -115,6 +115,8 @@ def university_dashboard_view(request):
         return redirect('dashboard:home')
 
     university = UniversityProfile.objects.filter(user=request.user).first()
+    if not university and request.user.role == CustomUser.Role.FACULTY and getattr(request.user, 'university_id', None):
+        university = request.user.university
     if not university:
         # Prompt administrator to create their institutional profile
         messages.info(request, "Please establish your institutional profile to activate your university portal.")

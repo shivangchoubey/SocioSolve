@@ -50,6 +50,11 @@ def login_view(request):
         form = UserLoginForm(request.POST)
         if form.is_valid():
             user = form.user
+            selected_uni = form.cleaned_data.get('university')
+            if selected_uni and user.role in [CustomUser.Role.FACULTY, CustomUser.Role.STUDENT]:
+                user.university = selected_uni
+                user.organization_name = selected_uni.name
+                user.save(update_fields=['university', 'organization_name', 'updated_at'])
             login(request, user)
             messages.success(request, f"Welcome back, {user.full_name}.")
             # Security: Sanitize redirect_to against Open Redirect attacks

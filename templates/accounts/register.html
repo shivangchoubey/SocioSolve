@@ -75,6 +75,12 @@
                     </div>
                 </div>
 
+                <div class="space-y-1">
+                    <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Select University (Faculty & Student)</label>
+                    {{ form.university }}
+                    {% if form.university.errors %}<p class="text-xs text-red-700 font-mono mt-1">{{ form.university.errors.0 }}</p>{% endif %}
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-espresso/10">
                     <div class="space-y-1">
                         <label class="block text-xs font-mono uppercase tracking-wider text-espresso">Password *</label>

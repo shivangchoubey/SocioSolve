@@ -17,10 +17,16 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
                     <h1 class="font-serif text-3xl sm:text-4xl text-espresso tracking-tight">
-                        Project Workspaces.
+                        {% if scoped_university %}{{ scoped_university.name }} — Projects{% else %}Project Workspaces.{% endif %}
                     </h1>
                     <p class="text-sm text-charcoal/70 font-sans max-w-2xl mt-1">
+                        {% if scoped_university %}
+                        Showing projects adopted by <strong class="text-espresso">{{ scoped_university.name }}</strong>. Select a project to track milestones or request to join the squad.
+                        {% elif unassigned_academic_user %}
+                        You have not selected a university yet. Please log in again and choose your university (or create your institutional profile) to view adopted projects.
+                        {% else %}
                         Track adopted societal challenges from laboratory prototyping through field validation and community completion.
+                        {% endif %}
                     </p>
                 </div>
                 <span class="text-xs font-mono text-charcoal/60">

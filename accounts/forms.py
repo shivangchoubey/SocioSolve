@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from .models import CustomUser, UserProfile
+from universities.models import UniversityProfile
 
 # Publicly selectable roles for self-registration.
 # ADMIN is strictly forbidden from self-registration.
@@ -42,7 +43,7 @@ class UserRegistrationForm(forms.ModelForm):
 
     class Meta:
         model = CustomUser
-        fields = ['full_name', 'email', 'phone_number', 'role', 'organization_name']
+        fields = ['full_name', 'email', 'phone_number', 'role', 'university', 'organization_name']
         widgets = {
             'full_name': forms.TextInput(attrs={
                 'placeholder': 'e.g. Dr. Rajesh Sharma',
@@ -56,11 +57,22 @@ class UserRegistrationForm(forms.ModelForm):
                 'placeholder': '+91 98765 43210',
                 'class': 'w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-sm'
             }),
+            'university': forms.Select(attrs={
+                'class': 'w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-sm'
+            }),
             'organization_name': forms.TextInput(attrs={
                 'placeholder': 'University, NGO, or Enterprise name',
                 'class': 'w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-sm'
             }),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['university'].queryset = UniversityProfile.objects.filter(
+            verification_status=UniversityProfile.VerificationStatus.VERIFIED
+        ).order_by('name')
+        self.fields['university'].required = False
+        self.fields['university'].empty_label = '-- Select University (for Faculty / Student) --'
 
     def clean_email(self):
         email = self.cleaned_data.get('email', '').strip().lower()
@@ -116,6 +128,21 @@ class UserLoginForm(forms.Form):
             'class': 'w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-sm'
         })
     )
+    university = forms.ModelChoiceField(
+        label="University (Faculty & Student)",
+        queryset=UniversityProfile.objects.none(),
+        required=False,
+        empty_label="-- Keep Existing / Select University --",
+        widget=forms.Select(attrs={
+            'class': 'w-full px-4 py-2.5 bg-ivory border border-espresso/20 focus:border-bronze focus:outline-none text-charcoal text-sm'
+        })
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['university'].queryset = UniversityProfile.objects.filter(
+            verification_status=UniversityProfile.VerificationStatus.VERIFIED
+        ).order_by('name')
 
     def clean(self):
         cleaned_data = super().clean()

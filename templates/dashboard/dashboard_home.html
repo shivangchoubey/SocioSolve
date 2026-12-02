@@ -164,6 +164,55 @@
 
         </div>
 
+        {% if user.role == 'UNIVERSITY_ADMIN' or user.role == 'FACULTY' or user.role == 'STUDENT' %}
+        <div class="mt-8 bg-ivory border border-espresso/15 p-6 sm:p-8 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-espresso/10 pb-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-bronze block">University Research Squads</span>
+                    <h2 class="font-serif text-2xl text-espresso">
+                        {% if user_university %}Projects Adopted by {{ user_university.name }}{% else %}University Projects{% endif %}
+                    </h2>
+                </div>
+                <a href="{% url 'collaboration:project_list' %}" class="text-xs font-mono text-bronze hover:underline">
+                    View All University Projects →
+                </a>
+            </div>
+
+            {% if user_university %}
+                {% if university_projects %}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {% for proj in university_projects %}
+                    <div class="p-4 bg-stone/15 border border-espresso/15 space-y-2 hover:border-bronze transition-colors flex flex-col justify-between">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-[10px] font-mono">
+                                <span class="text-bronze uppercase">{{ proj.get_status_display }}</span>
+                                <span class="text-charcoal/60">{{ proj.progress_percentage }}%</span>
+                            </div>
+                            <h4 class="font-serif text-base text-espresso leading-snug">
+                                <a href="{% url 'collaboration:project_detail' slug=proj.slug %}" class="hover:text-bronze">{{ proj.title }}</a>
+                            </h4>
+                        </div>
+                        <div class="pt-2">
+                            <a href="{% url 'collaboration:project_detail' slug=proj.slug %}" class="text-xs font-mono text-bronze hover:underline">
+                                Open Workspace / Join Squad →
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs font-mono text-charcoal/60 py-4">
+                    {{ user_university.name }} has no active adopted projects yet.
+                </p>
+                {% endif %}
+            {% else %}
+            <p class="text-xs font-mono text-amber-800 py-2">
+                No university is linked to your account yet. Please log out and select your university on the login screen.
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+
     </div>
 </section>
 {% endblock %}
